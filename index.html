@@ -30,7 +30,52 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+body.theme-dark {
+      --bg: #15202b;
+      --surface: #1d2b38;
+      --surface-soft: #243545;
+      --border: #32475a;
+      --text: #e6eef4;
+      --text-muted: #9fb3c4;
+      --primary: #6da1c4;
+      --primary-hover: #82b3d4;
+      --primary-soft: #24394b;
+      --accent: #63a8a3;
+      --success: #67be92;
+      --success-bg: #1b3329;
+      --success-border: #2f5c48;
+      --error: #e08282;
+      --error-bg: #362023;
+      --error-border: #66383e;
+      --warn: #dfb062;
+      --warn-bg: #332919;
+      --warn-border: #634e2c;
+      --header-grad: linear-gradient(135deg, #16222d 0%, #243a4d 65%, #304d66 100%);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
 
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: rgba(251, 249, 245, 0.16);
+      color: #f2f6f9;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .theme-btn:hover {
+      background: rgba(251, 249, 245, 0.26);
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg);
@@ -526,11 +571,13 @@
         <h1>Тренажёр по фтизиатрии</h1>
         <p>Интерактивная самоподготовка • СГМУ им. В.И. Разумовского</p>
       </div>
-      <div class="faculty-switch" role="tablist">
-        <button class="faculty-btn active" id="tab-ped" onclick="switchFaculty('ped')">Педиатрический факультет</button>
-        <button class="faculty-btn" id="tab-med" onclick="switchFaculty('med')">Лечебный факультет</button>
+     <div class="header-actions">
+        <button class="theme-btn" id="btn-theme" onclick="toggleTheme()">Тёмная тема</button>
+        <div class="faculty-switch" role="tablist">
+          <button class="faculty-btn active" id="tab-ped" onclick="switchFaculty('ped')">Педиатрический факультет</button>
+          <button class="faculty-btn" id="tab-med" onclick="switchFaculty('med')">Лечебный факультет</button>
+        </div>
       </div>
-    </div>
   </header>
 
   <main class="container">
@@ -1039,6 +1086,30 @@
 
     // Инициализация
     renderTopics();
+  const THEME_KEY = 'ssmu_phthisiology_theme_v1';
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('theme-dark', isDark);
+      const btn = document.getElementById('btn-theme');
+      if (btn) {
+        btn.textContent = isDark ? 'Светлая тема' : 'Тёмная тема';
+      }
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {}
+      applyTheme(next);
+    }
+
+    let savedTheme = 'light';
+    try {
+      savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+    } catch (e) {}
+    applyTheme(savedTheme);
   </script>
 </body>
 </html>

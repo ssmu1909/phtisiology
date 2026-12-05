@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Интерактивный тренажёр по фтизиатрии — СГМУ им. В.И. Разумовского</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 16px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .faculty-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .faculty-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .faculty-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+
+    /* Dashboard / Topic Cards */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-mistakes {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+
+    .btn-mistakes:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.09);
+    }
+
+    .topic-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+
+    .topic-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .topic-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Quiz View */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .pill-blue {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .case-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #7f1d1d;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--error);
+      border-color: var(--error);
+      color: #fff;
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    .feedback-box.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-body {
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .full-exp-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.15);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .full-exp-box.show {
+      display: block;
+    }
+
+    .quiz-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .quiz-card { padding: 16px; }
+      .question-text { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Тренажёр по фтизиатрии</h1>
+        <p>Интерактивная самоподготовка • СГМУ им. В.И. Разумовского</p>
+      </div>
+      <div class="faculty-switch" role="tablist">
+        <button class="faculty-btn active" id="tab-ped" onclick="switchFaculty('ped')">Педиатрический факультет</button>
+        <button class="faculty-btn" id="tab-med" onclick="switchFaculty('med')">Лечебный факультет</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Педиатрический факультет -->
+    <div id="ped-view">
+      <!-- Главный экран выбора разделов -->
+      <div id="dashboard-screen">
+        <div class="stats-bar">
+          <div class="stat-card">
+            <div class="stat-label">Всего заданий</div>
+            <div class="stat-value" id="stat-total">150</div>
+            <div class="stat-sub">Тесты и клинические задачи</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Решено верно</div>
+            <div class="stat-value" id="stat-solved">0</div>
+            <div class="stat-sub" id="stat-percent">0% от банка</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Работа над ошибками</div>
+            <div class="stat-value" id="stat-mistakes" style="color: var(--error);">0</div>
+            <div class="stat-sub">Сохраняются до верного ответа</div>
+          </div>
+        </div>
+
+        <div class="controls-panel">
+          <div class="toggle-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="opt-shuffle-q" checked />
+              Перемешивать вопросы
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="opt-shuffle-opt" checked />
+              Перемешивать варианты ответа
+            </label>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button class="btn btn-mistakes" id="btn-open-mistakes" onclick="startQuiz('mistakes')">
+              Работа над ошибками (<span id="mistakes-count-btn">0</span>)
+            </button>
+            <button class="btn btn-primary" onclick="startQuiz('all')">
+              Экзаменационный микс (все 150)
+            </button>
+            <button class="btn btn-sm" onclick="resetProgress()" title="Сбросить историю ответов">
+              Сбросить прогресс
+            </button>
+          </div>
+        </div>
+
+        <div class="topics-grid" id="topics-grid"></div>
+      </div>
+
+      <!-- Экран прохождения теста / задач -->
+      <div id="quiz-screen" class="hidden">
+        <div class="quiz-card">
+          <div class="quiz-topbar">
+            <div class="quiz-meta">
+              <button class="btn btn-sm" onclick="exitQuiz()">← К разделам</button>
+              <span class="pill pill-blue" id="quiz-section-badge">Раздел</span>
+              <span class="pill" id="quiz-subtopic-badge">Подтема</span>
+            </div>
+            <div class="quiz-meta">
+              <span class="pill" id="quiz-counter">Вопрос 1 из 30</span>
+              <button class="btn btn-sm" onclick="reshuffleCurrentQuiz()" title="Перемешать заново">Перемешать</button>
+            </div>
+          </div>
+
+          <div id="question-container"></div>
+
+          <div class="options-list" id="options-list"></div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div class="feedback-body" id="feedback-hint"></div>
+            <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;" id="feedback-actions"></div>
+            <div class="full-exp-box" id="full-exp-box"></div>
+          </div>
+
+          <div class="quiz-footer">
+            <div style="font-size: 0.85rem; color: var(--text-muted);" id="session-score-text">
+              В этой сессии верно: 0 из 0
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn" id="btn-prev" onclick="prevQuestion()">Назад</button>
+              <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Следующий вопрос →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Экран завершения сессии -->
+      <div id="summary-screen" class="hidden">
+        <div class="empty-state">
+          <h3 id="summary-title">Блок завершён!</h3>
+          <p id="summary-desc"></p>
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="btn" onclick="exitQuiz()">Вернуться к разделам</button>
+            <button class="btn btn-mistakes hidden" id="summary-mistakes-btn" onclick="startQuiz('mistakes')">
+              Разобрать ошибки
+            </button>
+            <button class="btn btn-primary" id="summary-retry-btn" onclick="retryCurrentSection()">
+              Пройти заново (вперемешку)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Лечебный факультет (заготовка для масштабирования) -->
+    <div id="med-view" class="hidden">
+      <div class="empty-state">
+        <span class="topic-badge">В разработке</span>
+        <h3>Раздел «Лечебный факультет»</h3>
+        <p>
+          Архитектура тренажёра подготовлена для расширения: сюда будут добавлены модули по вторичным формам туберкулёза лёгких, диагностике у взрослых, химиотерапии и дифференциальной диагностике.
+        </p>
+        <button class="btn btn-primary" onclick="switchFaculty('ped')">
+          Перейти к педиатрическому факультету
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const QUESTION_BANK = [{"id": "etiology_1", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 1, "text": "Какой вид микобактерий является ведущим возбудителем туберкулёза у человека?", "options": ["Mycobacterium bovis", "Mycobacterium africanum", "Mycobacterium tuberculosis", "Mycobacterium avium"], "correct": 2, "explanation": "M. tuberculosis - основной возбудитель туберкулёза у человека. M. bovis - бычий вид, M. africanum - африканский вариант, M. avium - нетуберкулёзная (атипичная) микобактерия.", "hint": "M. tuberculosis - основной возбудитель туберкулёза у человека. M. bovis - бычий вид, M. africanum - африканский вариант, M. avium - нетуберкулёзная (атипичная) микобактерия."}, {"id": "etiology_2", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 2, "text": "Какая морфологическая характеристика типична для Mycobacterium tuberculosis при микроскопии?", "options": ["Грамположительные кокки, расположенные цепочками", "Тонкие, слегка изогнутые кислотоустойчивые палочки", "Крупные грамотрицательные палочки с капсулой", "Извитые спиралевидные микроорганизмы"], "correct": 1, "explanation": "M. tuberculosis - тонкие, слегка изогнутые кислотоустойчивые палочки, часто расположенные парами или группами. Кокки, крупные капсульные палочки и спирохеты к туберкулёзу отношения не имеют.", "hint": "M. tuberculosis - «...», часто расположенные парами или группами. Кокки, крупные капсульные палочки и спирохеты к туберкулёзу отношения не имеют."}, {"id": "etiology_3", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 3, "text": "Какое свойство клеточной стенки Mycobacterium tuberculosis обеспечивает её кислото- и спиртоустойчивость?", "options": ["Наличие наружной мембраны с липополисахаридом", "Высокое содержание миколовых кислот и липидов", "Наличие толстого слоя пептидогликана", "Наличие капсулы из гиалуроновой кислоты"], "correct": 1, "explanation": "Кислото- и спиртоустойчивость обусловлена высоким содержанием миколовых кислот и липидов в клеточной стенке. Липополисахарид наружной мембраны характерен для грамотрицательных бактерий, толстый пептидогликан - для грамположительных.", "hint": "Кислото- и спиртоустойчивость обусловлена высоким содержанием миколовых кислот и липидов в клеточной стенке. Липополисахарид наружной мембраны характерен для грамотрицательных бактерий, толстый пептидогликан - для грамположительных."}, {"id": "etiology_4", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 4, "text": "Какое свойство Mycobacterium tuberculosis лежит в основе латентной туберкулёзной инфекции?", "options": ["Способность образовывать эндоспоры", "Способность переходить в L-формы и персистировать в макрофагах", "Способность к быстрому размножению во внешней среде", "Наличие жгутиков и капсулы"], "correct": 1, "explanation": "Микобактерии не образуют спор; их длительное сохранение в организме связано с переходом в L-формы и персистенцией внутри макрофагов.", "hint": "Микобактерии не образуют спор; их длительное сохранение в организме связано с переходом в L-формы и персистенцией внутри макрофагов."}, {"id": "etiology_5", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 5, "text": "Какой фактор вирулентности Mycobacterium tuberculosis подавляет слияние фагосомы с лизосомой в макрофаге?", "options": ["Корд-фактор", "Пептидогликан клеточной стенки", "Жгутиковый белок", "Капсульный полисахарид"], "correct": 0, "explanation": "Корд-фактор и липидные компоненты стенки препятствуют слиянию фагосомы с лизосомой, позволяя микобактерии выживать внутри макрофага. Жгутики и капсула для M. tuberculosis не характерны.", "hint": "«...» и липидные компоненты стенки препятствуют слиянию фагосомы с лизосомой, позволяя микобактерии выживать внутри макрофага. Жгутики и капсула для M. tuberculosis не характерны."}, {"id": "etiology_6", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 6, "text": "Для какого возбудителя характерен медленный рост на плотных питательных средах (2-4 недели и более)?", "options": ["Mycobacterium tuberculosis", "Streptococcus pneumoniae", "Staphylococcus aureus", "Haemophilus influenzae"], "correct": 0, "explanation": "M. tuberculosis растёт медленно - 2-4 недели и более, что отличает её от быстрорастущих кокков и палочек, дающих рост за 1-2 суток.", "hint": "M. tuberculosis растёт медленно - 2-4 недели и более, что отличает её от быстрорастущих кокков и палочек, дающих рост за 1-2 суток."}, {"id": "etiology_7", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 7, "text": "Какой вид микобактерий может передаваться человеку алиментарным путём через непастеризованное молоко?", "options": ["Mycobacterium tuberculosis", "Mycobacterium bovis", "Mycobacterium leprae", "Mycobacterium avium"], "correct": 1, "explanation": "M. bovis - бычий вид, передающийся через непастеризованное молоко. M. leprae вызывает лепру, M. avium - атипичная микобактерия, M. tuberculosis передаётся преимущественно аэрогенно.", "hint": "M. bovis - бычий вид, передающийся через непастеризованное молоко. M. leprae вызывает лепру, M. avium - атипичная микобактерия, M. tuberculosis передаётся преимущественно аэрогенно."}, {"id": "etiology_8", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 8, "text": "Какие микобактерии относятся к группе нетуберкулёзных (атипичных) и могут вызывать микобактериозы у иммунокомпрометированных детей?", "options": ["Mycobacterium bovis и Mycobacterium africanum", "Mycobacterium avium-intracellulare, M. fortuitum, M. chelonae", "Mycobacterium leprae и M. tuberculosis", "Mycobacterium tuberculosis и Mycobacterium bovis"], "correct": 1, "explanation": "Нетуберкулёзные микобактерии - M. avium, M. fortuitum, M. chelonae и др. M. bovis и M. africanum относятся к туберкулёзным, M. leprae вызывает лепру.", "hint": "Нетуберкулёзные микобактерии - M. avium, M. fortuitum, M. chelonae и др. M. bovis и M. africanum относятся к туберкулёзным, M. leprae вызывает лепру."}, {"id": "etiology_9", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 9, "text": "Какое утверждение о Mycobacterium tuberculosis верно?", "options": ["Образует эндоспоры, устойчивые к кипячению", "Не образует спор, но устойчива во внешней среде благодаря липидной стенке", "Является облигатным анаэробом", "Растёт на обычных средах за 24 часа"], "correct": 1, "explanation": "M. tuberculosis не образует спор; устойчивость во внешней среде связана с липидной клеточной стенкой, а рост на специальных средах длится неделями.", "hint": "M. tuberculosis не образует спор; устойчивость во внешней среде связана с липидной клеточной стенкой, а рост на специальных средах длится неделями."}, {"id": "etiology_10", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Свойства возбудителя (МБТ)", "num": 10, "text": "Какой компонент клеточной стенки Mycobacterium tuberculosis является мишенью для изониазида?", "options": ["Пептидогликан", "Енол-АПБ-редуктаза", "Липополисахарид наружной мембраны", "Капсульные полисахариды"], "correct": 1, "explanation": "Изониазид блокирует синтез миколовых кислот через ингибирование енол-АПБ-редуктазы (InhA). Липополисахарид наружной мембраны у микобактерий отсутствует.", "hint": "Изониазид блокирует синтез миколовых кислот через ингибирование енол-АПБ-редуктазы (InhA). Липополисахарид наружной мембраны у микобактерий отсутствует."}, {"id": "etiology_11", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 11, "text": "Ребёнок 6 лет длительно находится в тесном контакте с кашляющим родственником, у которого подтверждён туберкулёз лёгких с бактериовыделением. Какой путь передачи наиболее вероятен?", "options": ["Алиментарный", "Воздушно-капельный", "Контактный", "Трансплацентарный"], "correct": 1, "explanation": "При кашле бактериовыделителя образуется мелкодисперсный аэрозоль; вдыхание ядер капель - ведущий механизм передачи. Остальные пути для данной ситуации менее вероятны.", "hint": "При кашле бактериовыделителя образуется мелкодисперсный аэрозоль; вдыхание ядер капель - ведущий механизм передачи. Остальные пути для данной ситуации менее вероятны."}, {"id": "etiology_12", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 12, "text": "Чем воздушно-пылевой путь передачи туберкулёза отличается от воздушно-капельного?", "options": ["Передачей через высохшие частицы мокроты, длительно сохраняющиеся в воздухе", "Передачей через капли слизи, выделяемые при кашле", "Передачей через инфицированные продукты питания", "Передачей через повреждённую кожу"], "correct": 0, "explanation": "Воздушно-пылевой путь связан с вдыханием пылевых частиц с высохшими микобактериями; воздушно-капельный - с каплями слизи при кашле и чихании. Оба варианта относятся к аэрогенному пути, но различаются механизмом.", "hint": "Воздушно-пылевой путь связан с вдыханием пылевых частиц с высохшими микобактериями; воздушно-капельный - с каплями слизи при кашле и чихании. Оба варианта относятся к аэрогенному пути, но различаются механизмом."}, {"id": "etiology_13", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 13, "text": "Ребёнок 4 лет из сельской местности в течение года получал сырое молоко от коровы с положительной туберкулиновой пробой. Какой путь передачи наиболее вероятен?", "options": ["Воздушно-капельный", "Алиментарный", "Контактный", "Трансплацентарный"], "correct": 1, "explanation": "Употребление непастеризованного молока - алиментарный путь передачи, характерный для M. bovis. Остальные пути в данном анамнезе не прослеживаются.", "hint": "Употребление непастеризованного молока - «...» путь передачи, характерный для M. bovis. Остальные пути в данном анамнезе не прослеживаются."}, {"id": "etiology_14", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 14, "text": "Какой путь передачи туберкулёза реализуется при проникновении микобактерий через повреждённую кожу у медицинского работника?", "options": ["Аэрогенный", "Контактный", "Алиментарный", "Трансплацентарный"], "correct": 1, "explanation": "Контактный путь возможен при попадании микобактерий на повреждённую кожу или слизистые; он редок, но описан у медицинских работников и при уходе за животными.", "hint": "«...» путь возможен при попадании микобактерий на повреждённую кожу или слизистые; он редок, но описан у медицинских работников и при уходе за животными."}, {"id": "etiology_15", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 15, "text": "Какой путь передачи туберкулёза приводит к развитию врождённого туберкулёза?", "options": ["Аэрогенный", "Трансплацентарный", "Алиментарный", "Контактно-бытовой"], "correct": 1, "explanation": "Трансплацентарный (вертикальный) путь встречается редко, но приводит к врождённому туберкулёзу при генерализованной инфекции у матери.", "hint": "«...» (вертикальный) путь встречается редко, но приводит к врождённому туберкулёзу при генерализованной инфекции у матери."}, {"id": "etiology_16", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 16, "text": "Какой путь передачи туберкулёза наиболее значим для формирования туберкулёза кишечника и лимфатических узлов брыжейки?", "options": ["Аэрогенный", "Алиментарный", "Контактный", "Трансплацентарный"], "correct": 1, "explanation": "Алиментарный путь (инфицированное молоко) может приводить к внелёгочным формам, в частности туберкулёзу кишечника и брыжеечных лимфоузлов.", "hint": "«...» путь (инфицированное молоко) может приводить к внелёгочным формам, в частности туберкулёзу кишечника и брыжеечных лимфоузлов."}, {"id": "etiology_17", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 17, "text": "Какой путь передачи туберкулёза НЕ характерен для Mycobacterium tuberculosis?", "options": ["Воздушно-капельный", "Воздушно-пылевой", "Трансмиссивный", "Алиментарный"], "correct": 2, "explanation": "Трансмиссивный путь через кровососущих насекомых для M. tuberculosis не доказан. Основные пути - аэрогенный и, реже, алиментарный.", "hint": "«...» путь через кровососущих насекомых для M. tuberculosis не доказан. Основные пути - аэрогенный и, реже, алиментарный."}, {"id": "etiology_18", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 18, "text": "В стационаре у бактериовыделителя нарушен режим изоляции и вентиляции. Какой путь передачи наиболее вероятен для других пациентов?", "options": ["Алиментарный", "Аэрогенный", "Контактный", "Трансплацентарный"], "correct": 1, "explanation": "В стационарах ведущим является аэрогенный путь; нарушение вентиляции и изоляции бактериовыделителей повышает риск внутрибольничной передачи.", "hint": "В стационарах ведущим является «...» путь; нарушение вентиляции и изоляции бактериовыделителей повышает риск внутрибольничной передачи."}, {"id": "etiology_19", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 19, "text": "Какая часть аэрозоля играет ключевую роль в передаче туберкулёза на большие расстояния?", "options": ["Крупные капли, быстро оседающие на поверхности", "Мелкодисперсные ядра капель", "Пыль от почвы", "Частицы пищи"], "correct": 1, "explanation": "Мелкодисперсные ядра капель длительно остаются взвешенными в воздухе и проникают в альвеолы, обеспечивая передачу на расстояние. Крупные капли оседают быстро.", "hint": "«...» длительно остаются взвешенными в воздухе и проникают в альвеолы, обеспечивая передачу на расстояние. Крупные капли оседают быстро."}, {"id": "etiology_20", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Пути передачи инфекции", "num": 20, "text": "Какое утверждение о путях передачи туберкулёза верно?", "options": ["Ведущий путь - трансмиссивный", "Ведущий путь - аэрогенный; остальные пути встречаются реже", "Все пути передачи равнозначны", "Ведущий путь - половой"], "correct": 1, "explanation": "Аэрогенный путь - основной; алиментарный, контактный и трансплацентарный реализуются значительно реже.", "hint": "Аэрогенный путь - основной; алиментарный, контактный и трансплацентарный реализуются значительно реже."}, {"id": "etiology_21", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 21, "text": "Ребёнок 3 лет живёт в квартире, где его отец болен туберкулёзом лёгких с бактериовыделением. К какой группе риска он относится в первую очередь?", "options": ["Дети с медицинскими факторами риска", "Дети из очага туберкулёзной инфекции", "Дети с социальными факторами риска", "Дети с возрастными факторами риска"], "correct": 1, "explanation": "Тесный бытовой контакт с бактериовыделителем - ведущий эпидемиологический фактор риска; такие дети подлежат обследованию и наблюдению у фтизиатра.", "hint": "Тесный бытовой контакт с бактериовыделителем - ведущий эпидемиологический фактор риска; такие дети подлежат обследованию и наблюдению у фтизиатра."}, {"id": "etiology_22", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 22, "text": "Какой фактор относится к социальным факторам риска туберкулёза у детей?", "options": ["Первичный иммунодефицит", "Скученность и неблагоприятные жилищные условия", "Сахарный диабет", "Хронический бронхит"], "correct": 1, "explanation": "Социальные факторы - скученность, плохие жилищные условия, низкий доход, миграция. Иммунодефицит, диабет и хронический бронхит - медицинские факторы.", "hint": "Социальные факторы - скученность, плохие жилищные условия, низкий доход, миграция. Иммунодефицит, диабет и хронический бронхит - медицинские факторы."}, {"id": "etiology_23", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 23, "text": "Какое заболевание у ребёнка относится к медицинским факторам риска развития туберкулёза?", "options": ["Аллергический ринит", "ВИЧ-инфекция", "Дисбактериоз кишечника", "Функциональные расстройства желудка"], "correct": 1, "explanation": "ВИЧ-инфекция - один из самых значимых медицинских факторов риска из-за выраженного иммунодефицита. Остальные состояния не относятся к факторам риска туберкулёза.", "hint": "«...» - один из самых значимых медицинских факторов риска из-за выраженного иммунодефицита. Остальные состояния не относятся к факторам риска туберкулёза."}, {"id": "etiology_24", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 24, "text": "Ребёнок получает длительную терапию глюкокортикоидами по поводу системного заболевания. Какой риск это создаёт?", "options": ["Повышает риск активации латентной туберкулёзной инфекции", "Снижает риск туберкулёза", "Не влияет на риск туберкулёза", "Повышает риск только кожных форм"], "correct": 0, "explanation": "Иммуносупрессивная терапия (глюкокортикоиды, цитостатики, биологические препараты) повышает риск активации латентной туберкулёзной инфекции.", "hint": "Иммуносупрессивная терапия (глюкокортикоиды, цитостатики, биологические препараты) «...»."}, {"id": "etiology_25", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 25, "text": "Какие возрастные группы детей наиболее уязвимы к туберкулёзу?", "options": ["Только дети первого года жизни", "Только подростки 15-17 лет", "Дети раннего возраста (до 3 лет) и подростки", "Дети 7-10 лет"], "correct": 2, "explanation": "Дети раннего возраста уязвимы из-за незрелого иммунитета, подростки - из-за гормональной перестройки и социальной активности.", "hint": "Дети раннего возраста уязвимы из-за незрелого иммунитета, подростки - из-за гормональной перестройки и социальной активности."}, {"id": "etiology_26", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 26, "text": "Ребёнок 5 лет часто болеет ОРВИ (более 6 раз в год) и имеет хронический бронхит. Как это влияет на риск туберкулёза?", "options": ["Повышает риск за счёт снижения местной защиты дыхательных путей", "Снижает риск за счёт активации иммунитета", "Не влияет на риск", "Влияет только при наличии аллергии"], "correct": 0, "explanation": "Частые ОРВИ и хронические болезни дыхательной системы снижают местную защиту и повышают риск туберкулёза.", "hint": "Частые ОРВИ и хронические болезни дыхательной системы снижают местную защиту и повышают риск туберкулёза."}, {"id": "etiology_27", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 27, "text": "Какая группа детей относится к риску по туберкулёзу в связи с эпидемиологическими факторами?", "options": ["Дети из семей мигрантов и беженцев", "Дети с нормальным физическим развитием", "Дети, получающие витаминотерапию", "Дети, занимающиеся спортом"], "correct": 0, "explanation": "Миграция, беженство, скученность - эпидемиологические факторы риска, способствующие распространению туберкулёза.", "hint": "Миграция, беженство, скученность - эпидемиологические факторы риска, способствующие распространению туберкулёза."}, {"id": "etiology_28", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 28, "text": "Ребёнок рождён от ВИЧ-инфицированной матери. К какой группе риска он относится?", "options": ["К группе риска в связи с возможной ВИЧ-инфекцией и иммунодефицитом", "К группе риска только при наличии контакта с бактериовыделителем", "Не относится к группе риска", "К группе риска только после 7 лет"], "correct": 0, "explanation": "Дети от ВИЧ-инфицированных матерей относятся к группе риска в связи с возможной ВИЧ-инфекцией и связанным с ней иммунодефицитом.", "hint": "Дети от ВИЧ-инфицированных матерей относятся к группе риска в связи с возможной ВИЧ-инфекцией и связанным с ней иммунодефицитом."}, {"id": "etiology_29", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 29, "text": "Какое состояние у ребёнка относится к факторам риска туберкулёза?", "options": ["Первичный иммунодефицит", "Сахарный диабет", "Хроническая болезнь почек с почечной недостаточностью", "Все перечисленные"], "correct": 3, "explanation": "Первичный иммунодефицит, сахарный диабет и хроническая болезнь почек сопровождаются иммунными и метаболическими нарушениями, повышающими риск туберкулёза; верны все варианты.", "hint": "Первичный иммунодефицит, сахарный диабет и хроническая болезнь почек сопровождаются иммунными и метаболическими нарушениями, повышающими риск туберкулёза; верны все варианты."}, {"id": "etiology_30", "section": "etiology", "sectionTitle": "Этиология, эпидемиология и группы риска", "subtopic": "Группы риска у детей", "num": 30, "text": "Какое утверждение о группах риска по туберкулёзу верно?", "options": ["Группы риска включают только социальные факторы", "Группы риска включают социальные, медицинские, эпидемиологические и возрастные факторы", "Группы риска включают только медицинские факторы", "Группы риска не имеют значения для педиатрии"], "correct": 1, "explanation": "Группы риска формируются с учётом социальных, медицинских, эпидемиологических и возрастных факторов, что важно для педиатрической практики.", "hint": "Группы риска формируются с учётом социальных, медицинских, эпидемиологических и возрастных факторов, что важно для педиатрической практики."}, {"id": "immunology_1", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 1, "text": "Какая реакция на пробу Манту с 2 ТЕ у ребенка считается гиперергической?", "options": ["Инфильтрат 17 мм и более (у взрослых - 21 мм и более), а также везикулонекротические реакции независимо от размера инфильтрата", "Инфильтрат 2-4 мм или гиперемия без инфильтрата", "Инфильтрат 5-10 мм", "Любой инфильтрат от 5 до 16 мм"], "correct": 0, "explanation": "Гиперергической у детей и подростков считается реакция с диаметром инфильтрата 17 мм и более (у взрослых - 21 мм и более), а также любые везикулонекротические реакции, лимфангит или дочерние отсевы независимо от размера папулы. Инфильтрат 2-4 мм или гиперемия без инфильтрата - сомнительная реакция, 5-16 мм - нормергическая положительная.", "hint": "Гиперергической у детей и подростков считается реакция с диаметром инфильтрата 17 мм и более (у взрослых - 21 мм и более), а также любые везикулонекротические реакции, лимфангит или дочерние отсевы независимо от размера папулы. Инфильтрат 2-4 мм или гиперемия без инфильтрата - сомнительная реакция, 5-16 мм - нормергическая положительная."}, {"id": "immunology_2", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 2, "text": "Какие иммунологические сдвиги характерны для ранней туберкулезной интоксикации и параспецифических реакций?", "options": ["Резкий рост числа Т-лимфоцитов и повышение их активности", "Снижение числа Т-лимфоцитов и их функциональной активности", "Повышение уровня иммуноглобулинов E до 100-кратного превышения нормы", "Исчезновение всех фракций глобулинов крови"], "correct": 1, "explanation": "При ранней туберкулезной интоксикации происходит истощение клеточного звена иммунитета, что проявляется снижением количества Т-лимфоцитов и их функциональной активности (РБТЛ), а не их ростом или полным исчезновением глобулинов.", "hint": "При ранней туберкулезной интоксикации происходит истощение клеточного звена иммунитета, что проявляется снижением количества Т-лимфоцитов и их функциональной активности (РБТЛ), а не их ростом или полным исчезновением глобулинов."}, {"id": "immunology_3", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 3, "text": "По какой группе диспансерного учета наблюдаются дети и подростки с осложнениями на прививку БЦЖ и как долго?", "options": ["По VI «Г» группе не менее 1 года (в дальнейшем иммунизации против туберкулеза не подлежат)", "По 0-А подгруппе в течение 3 месяцев", "По III группе в течение 3 лет", "По I группе в течение 2 лет"], "correct": 0, "explanation": "Дети с осложнениями после вакцинации БЦЖ наблюдаются по VI «Г» группе диспансерного учета не менее 1 года, а повторная иммунизация БЦЖ им в дальнейшем противопоказана. 0-А используется для уточнения активности процесса, I и III - для больных активным и излеченным туберкулезом.", "hint": "Дети с осложнениями после вакцинации БЦЖ наблюдаются по VI «Г» группе диспансерного учета не менее 1 года, а повторная иммунизация БЦЖ им в дальнейшем противопоказана. 0-А используется для уточнения активности процесса, I и III - для больных активным и излеченным туберкулезом."}, {"id": "immunology_4", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 4, "text": "Через какой минимальный срок после выздоровления или наступления ремиссии при временных (относительных) противопоказаниях проводят ревакцинацию БЦЖ?", "options": ["Через 2 недели", "Через 6 месяцев", "Через 7 дней", "Не ранее чем через 1 месяц"], "correct": 3, "explanation": "После острых заболеваний или обострения хронических процессов ревакцинацию БЦЖ проводят не ранее чем через 1 месяц после полного выздоровления или наступления ремиссии. Сроки в 7 дней и 2 недели недостаточны для восстановления иммунной реактивности.", "hint": "После острых заболеваний или обострения хронических процессов ревакцинацию БЦЖ проводят «...» после полного выздоровления или наступления ремиссии. Сроки в 7 дней и 2 недели недостаточны для восстановления иммунной реактивности."}, {"id": "immunology_5", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 5, "text": "Куда и каким способом вводится вакцина БЦЖ?", "options": ["Подкожно в подлопаточную область после обработки эфиром", "Внутримышечно в верхненаружный квадрант ягодицы", "Строго внутрикожно на границе верхней и средней трети наружной поверхности левого плеча после обработки кожи 70% спиртом", "Внутрикожно в среднюю треть внутренней поверхности предплечья"], "correct": 2, "explanation": "Вакцину БЦЖ вводят строго внутрикожно на границе верхней и средней трети наружной поверхности левого плеча. Подкожное или внутримышечное введение вызывает тяжелые осложнения (холодные абсцессы), а внутренняя поверхность предплечья используется для постановки пробы Манту.", "hint": "Вакцину БЦЖ вводят строго внутрикожно на границе верхней и средней трети наружной поверхности левого плеча. Подкожное или внутримышечное введение вызывает тяжелые осложнения (холодные абсцессы), а внутренняя поверхность предплечья используется для постановки пробы Манту."}, {"id": "immunology_6", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 6, "text": "Какие два понятия объединяет термин «долокальный туберкулез»?", "options": ["Туберкулезный плеврит и туберкулезный менингит", "Первичное туберкулезное инфицирование и туберкулезную интоксикацию", "Очаговый туберкулез и туберкулему легких", "Кавернозный и фиброзно-кавернозный туберкулез"], "correct": 1, "explanation": "«Долокальный туберкулез» включает состояния, при которых еще не сформировались видимые локальные органные поражения: первичное туберкулезное инфицирование («вираж») и туберкулезную интоксикацию у детей и подростков. Все остальные варианты - это локальные формы заболевания.", "hint": "«Долокальный туберкулез» включает состояния, при которых еще не сформировались видимые локальные органные поражения: первичное туберкулезное инфицирование («вираж») и туберкулезную интоксикацию у детей и подростков. Все остальные варианты - это локальные формы заболевания."}, {"id": "immunology_7", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 7, "text": "Через какой минимальный срок после проведения других профилактических прививок можно ставить пробу Манту с 2 ТЕ?", "options": ["Через 3 дня", "Через 2 недели", "Через 3 месяца", "Не ранее чем через 4 недели"], "correct": 3, "explanation": "Другие профилактические прививки могут временно изменять чувствительность к туберкулину, поэтому пробу Манту ставят не ранее чем через 4 недели (1 месяц) после любой вакцинации.", "hint": "Другие профилактические прививки могут временно изменять чувствительность к туберкулину, поэтому пробу Манту ставят «...» (1 месяц) после любой вакцинации."}, {"id": "immunology_8", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 8, "text": "Каким должен быть интервал между постановкой пробы Манту с 2 ТЕ и ревакцинацией БЦЖ?", "options": ["Не менее 3 дней и не более 2 недель", "Не менее 4 недель", "Не менее 1 дня и не более 5 дней", "Строго 24 часа"], "correct": 0, "explanation": "Ревакцинация БЦЖ проводится сразу после оценки отрицательной пробы Манту - в интервале не менее 3 дней (72 часа - момент оценки) и не более 2 недель, чтобы за это время не произошло инфицирования.", "hint": "Ревакцинация БЦЖ проводится сразу после оценки отрицательной пробы Манту - в интервале не менее 3 дней (72 часа - момент оценки) и не более 2 недель, чтобы за это время не произошло инфицирования."}, {"id": "immunology_9", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 9, "text": "К какой группе диспансерного наблюдения относятся работники противотуберкулезных учреждений как лица, находящиеся в контакте с бактериовыделителями?", "options": ["К 0-А подгруппе", "К IV группе диспансерного наблюдения", "К III группе", "Ко II группе"], "correct": 1, "explanation": "IV группа диспансерного наблюдения предназначена для лиц, находящихся в контакте с источниками туберкулезной инфекции (включая бытовые и профессиональные контакты работников ПТД). II и III группы - для больных туберкулезом и лиц с остаточными изменениями.", "hint": "IV группа диспансерного наблюдения предназначена для лиц, находящихся в контакте с источниками туберкулезной инфекции (включая бытовые и профессиональные контакты работников ПТД). II и III группы - для больных туберкулезом и лиц с остаточными изменениями."}, {"id": "immunology_10", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 10, "text": "Какова частота поствакцинальных осложнений при первичной вакцинации БЦЖ к числу привитых?", "options": ["5-7%", "0,5-1,0%", "0,02-0,03%", "1-2%"], "correct": 2, "explanation": "Поствакцинальные осложнения на введение БЦЖ встречаются редко - в 0,02-0,03% случаев от числа привитых, и чаще всего связаны с нарушением техники внутрикожного введения.", "hint": "Поствакцинальные осложнения на введение БЦЖ встречаются редко - в «...» случаев от числа привитых, и чаще всего связаны с нарушением техники внутрикожного введения."}, {"id": "immunology_11", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 11, "text": "Какая реакция на коже возникает непосредственно при правильном внутрикожном введении вакцины БЦЖ и через сколько минут исчезает?", "options": ["Везикула с мутным содержимым, сохраняющаяся до 2 недель", "Плотный инфильтрат 10 мм, исчезающий через 48 часов", "Гиперемия диаметром 15 мм, исчезает через 3 суток", "Папула белого цвета, исчезающая через 15-20 минут"], "correct": 3, "explanation": "При правильной технике внутрикожного введения сразу образуется белая папула («лимонная корочка») диаметром 7-9 мм, которая бесследно рассасывается через 15-20 минут. Везикулы и стойкие инфильтраты сразу после укола не возникают.", "hint": "При правильной технике внутрикожного введения сразу образуется белая папула («лимонная корочка») диаметром 7-9 мм, которая бесследно рассасывается через 15-20 минут. Везикулы и стойкие инфильтраты сразу после укола не возникают."}, {"id": "immunology_12", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 12, "text": "Какой признак характерен для поствакцинальной аллергии (ПВА) в отличие от инфекционной аллергии?", "options": ["Развитие в первый год после БЦЖ с последующим угасанием, инфильтрат обычно до 11 мм включительно, отсутствие контакта с больным туберкулезом", "Стойкая пигментация на месте папулы, сохраняющаяся годами", "Нарастание пробы Манту на 10 мм и более ежегодно в течение 5 лет", "Везикулонекротическая реакция размером 18 мм"], "correct": 0, "explanation": "Поствакцинальная аллергия формируется после БЦЖ, постепенно угасает в течение нескольких лет, сопровождается папулой обычно не более 11 мм (при наличии рубчика) и не связана с контактом с больным. Нарастание реакции, пигментация и гиперергия характерны для инфекционной аллергии.", "hint": "Поствакцинальная аллергия формируется после БЦЖ, постепенно угасает в течение нескольких лет, сопровождается папулой обычно не более 11 мм (при наличии рубчика) и не связана с контактом с больным. Нарастание реакции, пигментация и гиперергия характерны для инфекционной аллергии."}, {"id": "immunology_13", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 13, "text": "В какие сроки появляется местная прививочная реакция при первичном введении вакцины БЦЖ?", "options": ["Через 24-72 часа", "На 1-2 неделе", "Через 4-6 недель", "Через 3-4 месяца"], "correct": 2, "explanation": "При первичной вакцинации новорожденных местная специфическая реакция (инфильтрат, пустула, корочка) развивается через 4-6 недель. Срок 1-2 недели характерен для ревакцинации, а 3-4 месяца - для формирования рубчика.", "hint": "При первичной вакцинации новорожденных местная специфическая реакция (инфильтрат, пустула, корочка) развивается «...». Срок 1-2 недели характерен для ревакцинации, а 3-4 месяца - для формирования рубчика."}, {"id": "immunology_14", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 14, "text": "Чем разводят сухую вакцину БЦЖ (БЦЖ-М) непосредственно перед употреблением?", "options": ["70% этиловым спиртом в объеме 2,0 мл", "Стерильным 0,9% изотоническим раствором хлорида натрия в объеме 2,0 мл", "Дистиллированной водой в объеме 1,0 мл", "0,5% раствором новокаина в объеме 1,0 мл"], "correct": 1, "explanation": "Лиофилизированную вакцину БЦЖ разводят только приложенным к ней стерильным 0,9% раствором натрия хлорида в объеме 2,0 мл. Спирт и новокаин инактивируют живые микобактерии вакцины, а вода вызывает осмотический лизис клеток.", "hint": "Лиофилизированную вакцину БЦЖ разводят только приложенным к ней стерильным 0,9% раствором натрия хлорида в объеме 2,0 мл. Спирт и новокаин инактивируют живые микобактерии вакцины, а вода вызывает осмотический лизис клеток."}, {"id": "immunology_15", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 15, "text": "Какой объем туберкулина набирают в шприц для постановки пробы Манту с 2 ТЕ и какую дозу вводят внутрикожно?", "options": ["Набирают 0,2 мл (две дозы), выпускают до метки 0,1 мл и вводят внутрикожно в область внутренней поверхности средней трети предплечья", "Набирают 0,1 мл, вводят 0,1 мл", "Набирают 0,3 мл, выпускают 0,2 мл", "Набирают 0,5 мл, вводят 0,2 мл"], "correct": 0, "explanation": "Чтобы удалить воздух из иглы и шприца и точно отмерить дозу, набирают 0,2 мл препарата (2 дозы), затем выпускают раствор до метки 0,1 мл (1 доза = 2 ТЕ) и вводят внутрикожно в среднюю треть внутренней поверхности предплечья.", "hint": "Чтобы удалить воздух из иглы и шприца и точно отмерить дозу, набирают 0,2 мл препарата (2 дозы), затем выпускают раствор до метки 0,1 мл (1 доза = 2 ТЕ) и вводят внутрикожно в среднюю треть внутренней поверхности предплечья."}, {"id": "immunology_16", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 16, "text": "Каков минимальный охват детей и подростков туберкулиновыми пробами при массовой плановой туберкулинодиагностике?", "options": ["Не менее 70%", "Не менее 98%", "Не менее 85%", "100% без исключений"], "correct": 1, "explanation": "Для обеспечения эпидемиологической эффективности массовой туберкулинодиагностики охват детского и подросткового населения должен составлять не менее 98% (оставшиеся 2% приходятся на медотводы).", "hint": "Для обеспечения эпидемиологической эффективности массовой туберкулинодиагностики охват детского и подросткового населения должен составлять «...» (оставшиеся 2% приходятся на медотводы)."}, {"id": "immunology_17", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 17, "text": "Что относится к абсолютным противопоказаниям для ревакцинации БЦЖ?", "options": ["Острое респираторное заболевание в стадии реконвалесценции", "Обострение хронического тонзиллита", "Контакт с больным ОРВИ в детском саду", "Инфицированность туберкулезом, перенесенный туберкулез в прошлом или беременность (все сроки)"], "correct": 3, "explanation": "Инфицированность МБТ (положительная или сомнительная проба Манту), перенесенный ранее туберкулез и беременность являются абсолютными противопоказаниями к ревакцинации БЦЖ. Острые инфекции, обострение хронических болезней и карантин - временные (относительные) противопоказания.", "hint": "Инфицированность МБТ (положительная или сомнительная проба Манту), перенесенный ранее туберкулез и беременность являются абсолютными противопоказаниями к ревакцинации БЦЖ. Острые инфекции, обострение хронических болезней и карантин - временные (относительные) противопоказания."}, {"id": "immunology_18", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 18, "text": "Через какое время после постановки оценивается результат внутрикожной пробы Манту с 2 ТЕ?", "options": ["Через 48 часов", "Через 24 часа", "Через 72 часа", "Через 96 часов"], "correct": 2, "explanation": "Проба Манту оценивает реакцию гиперчувствительности замедленного типа, пик которой развивается через 72 часа после введения туберкулина. Оценка через 24 или 48 часов может дать ложный результат.", "hint": "Проба Манту оценивает реакцию гиперчувствительности замедленного типа, пик которой развивается «...» после введения туберкулина. Оценка через 24 или 48 часов может дать ложный результат."}, {"id": "immunology_19", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 19, "text": "Какие учетные формы заполняются для регистрации сведений о прививках против туберкулеза и местной реакции у детей в поликлинике?", "options": ["Формы 097/у и 113/у", "Формы 063/у и 112/у", "Формы 058 и 089/у", "Только форма 025/у"], "correct": 1, "explanation": "Сведения о прививках и реакциях на них в детской поликлинике вносят в карту профилактических прививок (форма 063/у) и историю развития ребенка (форма 112/у). Формы 058/у и 089/у предназначены для учета инфекционных больных и извещений о туберкулезе.", "hint": "Сведения о прививках и реакциях на них в детской поликлинике вносят в карту профилактических прививок (форма 063/у) и историю развития ребенка (форма 112/у). Формы 058/у и 089/у предназначены для учета инфекционных больных и извещений о туберкулезе."}, {"id": "immunology_20", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 20, "text": "Какое количество действующего вещества и доз содержит одна ампула вакцины БЦЖ?", "options": ["0,5 мг - 20 доз по 0,025 мг", "1,0 мг - 10 доз по 0,1 мг", "2,0 мг - 20 доз по 0,1 мг", "1,0 мг - 20 доз по 0,05 мг"], "correct": 3, "explanation": "Стандартная ампула вакцины БЦЖ содержит 1,0 мг сухой биомассы, что при разведении в 2,0 мл физраствора дает 20 прививочных доз по 0,05 мг (в 0,1 мл). Вариант «0,5 мг - 20 доз по 0,025 мг» относится к вакцине БЦЖ-М.", "hint": "Стандартная ампула вакцины БЦЖ содержит 1,0 мг сухой биомассы, что при разведении в 2,0 мл физраствора дает 20 прививочных доз по 0,05 мг (в 0,1 мл). Вариант «0,5 мг - 20 доз по 0,025 мг» относится к вакцине БЦЖ-М."}, {"id": "immunology_21", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 21, "text": "С какого возраста и с какой кратностью проба Манту с 2 ТЕ применяется для раннего выявления туберкулеза у всех вакцинированных детей и подростков?", "options": ["С рождения 2 раза в год", "С 3 лет 1 раз в 2 года", "С 12-месячного возраста и у подростков 1 раз в год", "С 7 лет 2 раза в год"], "correct": 2, "explanation": "Вакцинированным детям плановую пробу Манту начинают проводить с 12-месячного возраста и далее ежегодно (1 раз в год) независимо от результата предыдущей пробы. До 12 месяцев ее ставят только невакцинированным детям.", "hint": "Вакцинированным детям плановую пробу Манту начинают проводить с 12-месячного возраста и далее ежегодно (1 раз в год) независимо от результата предыдущей пробы. До 12 месяцев ее ставят только невакцинированным детям."}, {"id": "immunology_22", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 22, "text": "Что такое «пост-БЦЖ-синдром» по классификации ВОЗ?", "options": ["Проявление заболевания аллергического характера, возникшего вскоре после вакцинации БЦЖ (узловатая эритема, сыпи и др.)", "Бактериовыделение у привитого ребенка", "Остит, вызванный микобактерией БЦЖ", "Холодный абсцесс в месте введения вакцины"], "correct": 0, "explanation": "Пост-БЦЖ-синдром (4-я категория осложнений по ВОЗ) представляет собой аллергические реакции, возникающие вскоре после прививки (узловатая эритема, кольцевидная гранулема, сыпи). Холодный абсцесс относится к 1-й категории, а БЦЖ-остит - ко 2-й.", "hint": "Пост-БЦЖ-синдром (4-я категория осложнений по ВОЗ) представляет собой аллергические реакции, возникающие вскоре после прививки (узловатая эритема, кольцевидная гранулема, сыпи). Холодный абсцесс относится к 1-й категории, а БЦЖ-остит - ко 2-й."}, {"id": "immunology_23", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 23, "text": "Какая доза препарата содержится в одной дозе вакцины БЦЖ-М?", "options": ["0,5 мг", "0,05 мг", "0,025 мг", "0,1 мг"], "correct": 2, "explanation": "Вакцина БЦЖ-М является препаратом с вдвое уменьшенным содержанием антигена: одна прививочная доза (0,1 мл) содержит 0,025 мг микобактерий, тогда как в обычной БЦЖ содержится 0,05 мг.", "hint": "Вакцина БЦЖ-М является препаратом с вдвое уменьшенным содержанием антигена: одна прививочная доза (0,1 мл) содержит «...» микобактерий, тогда как в обычной БЦЖ содержится 0,05 мг."}, {"id": "immunology_24", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 24, "text": "Какой орган решает вопрос о взятии на диспансерный учет впервые выявленных больных туберкулезом и снятии с этого учета?", "options": ["Органы социальной защиты", "ЦВКК (КЭК) по представлению фтизиатра или другого специалиста противотуберкулезного учреждения", "Заведующий детской поликлиникой единолично", "Участковый педиатр по согласованию с родителями"], "correct": 1, "explanation": "Решение о взятии на диспансерный учет, переводе из группы в группу и снятии с учета принимает центральная врачебно-контрольная комиссия противотуберкулезного учреждения по представлению лечащего врача-фтизиатра, а не участковый педиатр единолично.", "hint": "Решение о взятии на диспансерный учет, переводе из группы в группу и снятии с учета принимает центральная врачебно-контрольная комиссия противотуберкулезного учреждения по представлению лечащего врача-фтизиатра, а не участковый педиатр единолично."}, {"id": "immunology_25", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 25, "text": "Какое изменение размера инфильтрата при сравнении с предыдущей пробой Манту с 2 ТЕ расценивается как усиливающаяся реакция на туберкулин?", "options": ["Увеличение инфильтрата на 6 мм и более", "Увеличение на 2 мм", "Увеличение на 3-4 мм", "Любое увеличение по сравнению с прошлым годом"], "correct": 0, "explanation": "Усиливающейся (нарастающей) чувствительностью к туберкулину считается увеличение диаметра папулы на 6 мм и более по сравнению с предыдущей реакцией (либо образование инфильтрата менее 5 мм при переходе из сомнительной/отрицательной в положительную, но критерий «нарастания» - именно ≥ 6 мм). Меньшие колебания могут быть связаны с погрешностью измерения.", "hint": "Усиливающейся (нарастающей) чувствительностью к туберкулину считается увеличение диаметра папулы на 6 мм и более по сравнению с предыдущей реакцией (либо образование инфильтрата менее 5 мм при переходе из сомнительной/отрицательной в положительную, но критерий «нарастания» - именно ≥ 6 мм). Меньшие колебания могут быть связаны с погрешностью измерения."}, {"id": "immunology_26", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 26, "text": "Каков объем разведенной вакцины БЦЖ (БЦЖ-М) набирают в однограммовый шприц для одной прививки и какой объем выпускают на марлевый тампон перед введением?", "options": ["Набирают 0,5 мл, выпускают 0,4 мл", "Набирают 0,1 мл, выпускают 0,05 мл", "Набирают 0,2 мл, ничего не выпускают", "Набирают 0,2 мл (2 дозы), выпускают через иглу 0,1 мл на марлевый тампон"], "correct": 3, "explanation": "Для проведения одной прививки в туберкулиновый шприц набирают 0,2 мл разведенной вакцины (2 дозы), затем вытесняют воздух и лишнюю дозу (0,1 мл) через иглу на стерильный ватно-марлевый тампон, оставляя в шприце ровно 0,1 мл (1 дозу).", "hint": "Для проведения одной прививки в туберкулиновый шприц набирают 0,2 мл разведенной вакцины (2 дозы), затем вытесняют воздух и лишнюю дозу (0,1 мл) через иглу на стерильный ватно-марлевый тампон, оставляя в шприце ровно 0,1 мл (1 дозу)."}, {"id": "immunology_27", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 27, "text": "С какой кратностью проводится плановая проба Манту с 2 ТЕ детям медико-социальных групп риска?", "options": ["1 раз в год", "1 раз в 2 года", "2 раза в год", "4 раза в год"], "correct": 2, "explanation": "Детям из медико-социальных групп риска (не привитым БЦЖ, с хроническими заболеваниями, ВИЧ-инфицированным, из асоциальных семей и др.) туберкулинодиагностику проводят чаще обычного - 2 раза в год (каждые 6 месяцев).", "hint": "Детям из медико-социальных групп риска (не привитым БЦЖ, с хроническими заболеваниями, ВИЧ-инфицированным, из асоциальных семей и др.) туберкулинодиагностику проводят чаще обычного - «...» (каждые 6 месяцев)."}, {"id": "immunology_28", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 28, "text": "Что понимают под первичным туберкулезным инфицированием (ПТИ)?", "options": ["Наличие кальцинатов в легких у взрослого после перенесенного туберкулеза", "Появление каверны в легком на фоне бактериовыделения", "Любую положительную пробу Манту у ребенка старше 10 лет", "Переход пробы Манту с 2 ТЕ из отрицательной в положительную либо нарастание реакции на 6 мм и более при поствакцинальной аллергии (в течение 1 года)"], "correct": 3, "explanation": "Первичное туберкулезное инфицирование («вираж» туберкулиновых проб) - это впервые выявленная положительная реакция Манту после ранее отрицательных либо ее нарастание на 6 мм и более на фоне поствакцинальной аллергии при отсутствии локальных проявлений болезни.", "hint": "Первичное туберкулезное инфицирование («вираж» туберкулиновых проб) - это впервые выявленная положительная реакция Манту после ранее отрицательных либо ее нарастание на 6 мм и более на фоне поствакцинальной аллергии при отсутствии локальных проявлений болезни."}, {"id": "immunology_29", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 29, "text": "В какой срок с момента постановки пробы Манту с 2 ТЕ ребенок с впервые выявленным ПТИ должен быть обследован у фтизиатра-педиатра?", "options": ["В течение 2 недель", "В течение 2 месяцев", "В течение 24 часов", "В течение 6 месяцев"], "correct": 0, "explanation": "Ребенок с впервые выявленным первичным туберкулезным инфицированием («виражом») должен быть направлен к фтизиатру и обследован в течение 2 недель (14 дней) с момента постановки пробы Манту. Срок в 2 месяца недопустимо велик для исключения локального туберкулеза.", "hint": "Ребенок с впервые выявленным первичным туберкулезным инфицированием («виражом») должен быть направлен к фтизиатру и обследован «...» (14 дней) с момента постановки пробы Манту. Срок в 2 месяца недопустимо велик для исключения локального туберкулеза."}, {"id": "immunology_30", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 30, "text": "Что из перечисленного относится к противопоказаниям для плановой постановки туберкулиновых проб?", "options": ["Проведение плановой прививки 2 месяца назад", "Кожные заболевания, острые и хронические заболевания в период обострения, выраженные аллергические состояния, эпилепсия, карантин в детском коллективе", "Возраст ребенка 5 лет", "Наличие рубчика БЦЖ диаметром 6 мм"], "correct": 1, "explanation": "Пробу Манту не ставят при распространенных кожных болезнях, острых и обострении хронических инфекций, тяжелой аллергии, эпилепсии и карантине в детском учреждении (ставят через 1 месяц после исчезновения симптомов/снятия карантина). Прививка 2 месяца назад и рубчик БЦЖ противопоказаниями не являются.", "hint": "Пробу Манту не ставят при распространенных кожных болезнях, острых и обострении хронических инфекций, тяжелой аллергии, эпилепсии и карантине в детском учреждении (ставят через 1 месяц после исчезновения симптомов/снятия карантина). Прививка 2 месяца назад и рубчик БЦЖ противопоказаниями не являются."}, {"id": "immunology_31", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 31, "text": "Какие специфические обследования входят в перечень мероприятий при направлении ребенка с ПТИ к фтизиатру-педиатру в течение 2 недель?", "options": ["Обязательная госпитализация в круглосуточный стационар на 1 месяц", "Только повторная проба Манту через 48 часов", "Только бронхоскопия и МРТ головного мозга", "Общие анализы крови и мочи, кал на яйца глист, обзорная рентгенограмма грудной клетки и томограммы на область корней, флюорография родителей и ближайших родственников (и при патологии мочи - 3-кратные посевы мочи на МБТ)"], "correct": 3, "explanation": "При направлении к фтизиатру ребенку проводят комплексное базовое обследование: ОАК, ОАМ, анализ кала на яйца глист (для исключения паразитарной сенсибилизации), рентгенографию ОГК и томографию корней легких, а также обследуют окружение (ФЛГ родственников). Госпитализация и бронхоскопия рутинно не требуются.", "hint": "При направлении к фтизиатру ребенку проводят комплексное базовое обследование: ОАК, ОАМ, анализ кала на яйца глист (для исключения паразитарной сенсибилизации), рентгенографию ОГК и томографию корней легких, а также обследуют окружение (ФЛГ родственников). Госпитализация и бронхоскопия рутинно не требуются."}, {"id": "immunology_32", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 32, "text": "Как лечат келоидные рубцы после вакцинации БЦЖ?", "options": ["Хирургическим иссечением в плановом порядке", "Ежедневным смазыванием 70% этиловым спиртом", "Хирургическому лечению не подлежат; обкалываются 0,5% раствором гидрокортизоновой эмульсии с 0,5% раствором новокаина в сочетании с лидазой и пирогеналом", "Наложением давящей повязки с мазью Вишневского"], "correct": 2, "explanation": "Хирургическое иссечение келоидных рубцов противопоказано, так как оно провоцирует еще более грубый рецидив рубца. Применяют консервативное лечение: обкалывание гидрокортизоном с новокаином, лидазу, пирогенал.", "hint": "Хирургическое иссечение келоидных рубцов противопоказано, так как оно провоцирует еще более грубый рецидив рубца. Применяют консервативное лечение: обкалывание гидрокортизоном с новокаином, лидазу, пирогенал."}, {"id": "immunology_33", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 33, "text": "Допустимы ли другие парентеральные манипуляции (в том числе обследование на фенилкетонурию и врожденный гипотиреоз) в день проведения вакцинации БЦЖ?", "options": ["Нет, в день вакцинации БЦЖ во избежание контаминации никакие другие парентеральные манипуляции не проводятся", "Допускаются только внутримышечные инъекции", "Да, если они проводятся в другую конечность", "Да, если ребенок здоров"], "correct": 0, "explanation": "В день проведения вакцинации БЦЖ запрещены любые другие парентеральные манипуляции (включая взятие крови на неонатальный скрининг), чтобы исключить риск контаминации и инфицирования.", "hint": "В день проведения вакцинации БЦЖ запрещены любые другие парентеральные манипуляции (включая взятие крови на неонатальный скрининг), чтобы исключить риск контаминации и инфицирования."}, {"id": "immunology_34", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 34, "text": "В каких декретированных возрастных группах проводится постановка пробы Манту с 2 ТЕ с целью отбора на ревакцинацию БЦЖ?", "options": ["В 10 лет и 16 лет", "В 7 лет и 14 лет", "В 5 лет и 12 лет", "В 1 год и 6 лет"], "correct": 1, "explanation": "Постановка пробы Манту с целью отбора неинфицированных детей на ревакцинацию БЦЖ проводится в декретированные сроки - в 7 лет и в 14 лет.", "hint": "Постановка пробы Манту с целью отбора неинфицированных детей на ревакцинацию БЦЖ проводится в декретированные сроки - в 7 лет и в 14 лет."}, {"id": "immunology_35", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 35, "text": "В какие сроки развивается местная прививочная реакция при ревакцинации БЦЖ?", "options": ["В первые 15-20 минут", "Через 4-6 недель", "На 1-2 неделе после прививки", "Через 2-3 месяца"], "correct": 2, "explanation": "При ревакцинации организм уже знаком с антигенами БЦЖ, поэтому местная реакция развивается быстрее, чем при первичной вакцинации - уже на 1-2 неделе (а не через 4-6 недель).", "hint": "При ревакцинации организм уже знаком с антигенами БЦЖ, поэтому местная реакция развивается быстрее, чем при первичной вакцинации - уже на 1-2 неделе (а не через 4-6 недель)."}, {"id": "immunology_36", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 36, "text": "Какие учетные документы используются для регистрации бактериовыделителей и впервые установленного диагноза туберкулеза?", "options": ["Формы 097/у и 113/у", "Форма 058 (учет бактериовыделителей) и форма 089/у (впервые установленный диагноз туберкулеза)", "Только амбулаторная карта взрослого", "Формы 063/у и 112/у"], "correct": 1, "explanation": "Для экстренного извещения о бактериовыделителе заполняется форма 058/у, а для регистрации впервые в жизни установленного диагноза активного туберкулеза - извещение по форме 089/у. Формы 063/у и 112/у относятся к прививкам и детской карте.", "hint": "Для экстренного извещения о бактериовыделителе заполняется форма 058/у, а для регистрации впервые в жизни установленного диагноза активного туберкулеза - извещение по форме 089/у. Формы 063/у и 112/у относятся к прививкам и детской карте."}, {"id": "immunology_37", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 37, "text": "Какие характерные симптомы со стороны периферических лимфоузлов и кожи могут отмечаться при ранней туберкулезной интоксикации?", "options": ["Острый генерализованный фурункулез", "Единичный плотный спаянный лимфоузел в подмышечной ямке с гнойным свищом", "Некротическая язва на левом плече диаметром 25 мм", "Микрополиаденит (более 5 групп лимфоузлов II-III размеров, эластичных или плотных, местами спаянных - «железы-камешки»), возможны узловатая эритема, фликтены, блефарит, кератоконъюнктивит"], "correct": 3, "explanation": "Ранняя туберкулезная интоксикация сопровождается микрополиаденитом (увеличением ≥ 5 групп периферических лимфоузлов до II-III размеров, вплоть до плотных «железок-камешков») и параспецифическими аллергическими реакциями (узловатая эритема, фликтенулезный кератоконъюнктивит). Единичный узел со свищом в подмышке - это БЦЖ-лимфаденит.", "hint": "Ранняя туберкулезная интоксикация сопровождается микрополиаденитом (увеличением ≥ 5 групп периферических лимфоузлов до II-III размеров, вплоть до плотных «железок-камешков») и параспецифическими аллергическими реакциями (узловатая эритема, фликтенулезный кератоконъюнктивит). Единичный узел со свищом в подмышке - это БЦЖ-лимфаденит."}, {"id": "immunology_38", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 38, "text": "При какой температуре хранится вакцина против туберкулеза и каков ее срок годности?", "options": ["При +4 °С, срок годности 1 год", "При +4 °С, срок годности 3 года", "При +15…+25 °С, срок годности 6 месяцев", "При -20 °С, срок годности 2 года"], "correct": 0, "explanation": "Сухую вакцину БЦЖ хранят в холодильнике при температуре не выше +4 °С (обычно +2…+8 °С), срок ее годности составляет 1 год (для БЦЖ-М - до 1-2 лет по инструкции, в рамках данного курса - 1 год). Замораживание и хранение при комнатной температуре недопустимы.", "hint": "Сухую вакцину БЦЖ хранят в холодильнике при температуре не выше +4 °С (обычно +2…+8 °С), срок ее годности составляет 1 год (для БЦЖ-М - до 1-2 лет по инструкции, в рамках данного курса - 1 год). Замораживание и хранение при комнатной температуре недопустимы."}, {"id": "immunology_39", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 39, "text": "Через какой срок после введения гаммаглобулина проводится проба Манту с 2 ТЕ?", "options": ["Через 4 недели", "Через 6 месяцев", "Сразу в тот же день", "Через 2 недели"], "correct": 3, "explanation": "После введения нормального человеческого иммуноглобулина (гамма-глобулина) пробу Манту ставят через 2 недели, чтобы избежать временного искажения кожной реактивности.", "hint": "После введения нормального человеческого иммуноглобулина (гамма-глобулина) пробу Манту ставят «...», чтобы избежать временного искажения кожной реактивности."}, {"id": "immunology_40", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 40, "text": "Какая местная и системная терапия применяется фтизиатром при лечении поствакцинальных осложнений БЦЖ (кроме келоидных рубцов)?", "options": ["Однократное введение иммуноглобулина человека", "Местно аппликации 20% раствором димексида с рифампицином и параллельно специфическая антибактериальная терапия изониазидом и пиразинамидом (по показаниям со стрептомицином на 2-4 недели) в возрастных дозах 3 месяца", "Длительная терапия препаратами резервного ряда в течение 12 месяцев", "Только физиотерапия и витамин С"], "correct": 1, "explanation": "При локальных осложнениях БЦЖ (холодный абсцесс, язва, регионарный лимфаденит) применяют местные аппликации 20% димексида с рифампицином в сочетании с курсом специфической противотуберкулезной терапии (изониазид, пиразинамид, при необходимости стрептомицин) в течение 3 месяцев.", "hint": "При локальных осложнениях БЦЖ (холодный абсцесс, язва, регионарный лимфаденит) применяют местные аппликации 20% димексида с рифампицином в сочетании с курсом специфической противотуберкулезной терапии (изониазид, пиразинамид, при необходимости стрептомицин) в течение 3 месяцев."}, {"id": "immunology_41", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 41, "text": "В какие сроки в родильном доме проводят первичную вакцинацию здоровых новорожденных?", "options": ["На 3-7 день жизни", "На 10-14 день жизни", "В первые 12-24 часа жизни", "В течение первого месяца жизни"], "correct": 0, "explanation": "Здоровым новорожденным первичную вакцинацию БЦЖ (БЦЖ-М) в роддоме проводят на 3-7-й день жизни. В первые 24 часа делают прививку против вирусного гепатита В.", "hint": "Здоровым новорожденным первичную вакцинацию БЦЖ (БЦЖ-М) в роддоме проводят на 3-7-й день жизни. В первые 24 часа делают прививку против вирусного гепатита В."}, {"id": "immunology_42", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 42, "text": "До какого возраста взрослым по эпидемиологическим показаниям могут проводиться прививки против туберкулеза и где фиксируются эти сведения?", "options": ["До 25 лет, только в стационарной карте", "Вакцинация взрослым не проводится ни при каких условиях", "До 30-летнего возраста, в индивидуальной карте амбулаторного больного и в журнале учета профилактических прививок", "До 40 лет, в форме 063/у"], "correct": 2, "explanation": "По эпидемиологическим показаниям неинфицированным взрослым (например, студентам медвузов, медработникам) прививки БЦЖ могут проводиться до 30-летнего возраста с регистрацией в амбулаторной карте (ф. 025/у) и журнале учета прививок (ф. 064/у).", "hint": "По эпидемиологическим показаниям неинфицированным взрослым (например, студентам медвузов, медработникам) прививки БЦЖ могут проводиться до 30-летнего возраста с регистрацией в амбулаторной карте (ф. 025/у) и журнале учета прививок (ф. 064/у)."}, {"id": "immunology_43", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 43, "text": "Что из перечисленного является противопоказанием к первичной вакцинации новорожденных в роддоме?", "options": ["Наличие ВИЧ-инфекции у матери", "Физиологическая желтуха новорожденных на 4-й день жизни", "Масса тела при рождении 2700 г без патологии", "Недоношенность I степени при массе тела более 2500 г"], "correct": 0, "explanation": "ВИЧ-инфекция у матери является противопоказанием к вакцинации новорожденного в роддоме (вопрос о прививке решается позже после исключения ВИЧ у ребенка). Физиологическая желтуха и масса тела свыше 2500 г (и даже от 2000 г для БЦЖ-М) противопоказаниями не являются.", "hint": "ВИЧ-инфекция у матери является противопоказанием к вакцинации новорожденного в роддоме (вопрос о прививке решается позже после исключения ВИЧ у ребенка). Физиологическая желтуха и масса тела свыше 2500 г (и даже от 2000 г для БЦЖ-М) противопоказаниями не являются."}, {"id": "immunology_44", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 44, "text": "В каких декретированных возрастах проводится ревакцинация БЦЖ?", "options": ["В 3 года и 7 лет", "В 6 лет и 12 лет", "В 7 лет и 14 лет", "В 7 лет, 11 лет и 16 лет"], "correct": 2, "explanation": "Ревакцинация БЦЖ по календарю проводится неинфицированным (туберкулиноотрицательным) детям в 7 лет и в 14 лет.", "hint": "Ревакцинация БЦЖ по календарю проводится неинфицированным (туберкулиноотрицательным) детям в 7 лет и в 14 лет."}, {"id": "immunology_45", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 45, "text": "Каков нормальный размер формирующегося на месте введения БЦЖ рубчика (через 3-5 месяцев)?", "options": ["1-2 мм", "Более 17 мм в диаметре", "12-15 мм в диаметре", "4-9 мм в диаметре"], "correct": 3, "explanation": "Показателем качественно проведенной иммунизации и сформированного поствакцинального иммунитета является поверхностный белесоватый рубчик диаметром 4-9 мм (обычно 5-8 мм). Рубчик менее 2 мм говорит о недостаточной иммунизации, а свыше 10 мм - о чрезмерной реакции или нарушении техники введения.", "hint": "Показателем качественно проведенной иммунизации и сформированного поствакцинального иммунитета является поверхностный белесоватый рубчик диаметром 4-9 мм (обычно 5-8 мм). Рубчик менее 2 мм говорит о недостаточной иммунизации, а свыше 10 мм - о чрезмерной реакции или нарушении техники введения."}, {"id": "immunology_46", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 46, "text": "С какой периодичностью педиатр наблюдает местную реакцию и регионарные лимфоузлы после прививки БЦЖ на первом году жизни?", "options": ["Только в 1 месяц и в 12 месяцев", "Ежемесячно до 6 месяцев, а затем в 9 и 12 месяцев", "Один раз в 6 месяцев", "Еженедельно до 3 месяцев"], "correct": 1, "explanation": "На первом году жизни педиатр контролирует место введения вакцины БЦЖ и состояние подмышечных лимфоузлов ежемесячно до 6 месяцев, а затем в возрасте 9 и 12 месяцев (а также далее в 1,5, 2 и 3 года).", "hint": "На первом году жизни педиатр контролирует место введения вакцины БЦЖ и состояние подмышечных лимфоузлов ежемесячно до 6 месяцев, а затем в возрасте 9 и 12 месяцев (а также далее в 1,5, 2 и 3 года)."}, {"id": "immunology_47", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 47, "text": "Какая категория осложнений БЦЖ по классификации ВОЗ (1984) связана с врожденным иммунодефицитом и имеет летальный исход?", "options": ["3-я категория - диссеминированная БЦЖ-инфекция (генерализованное поражение с летальным исходом)", "2-я категория - персистирующая и диссеминированная БЦЖ-инфекция без летального исхода", "4-я категория - пост-БЦЖ-синдром", "1-я категория - локальные кожные поражения и регионарные лимфадениты"], "correct": 0, "explanation": "К 3-й категории осложнений по классификации ВОЗ (1984) относится генерализованная (диссеминированная) БЦЖ-инфекция, развивающаяся у детей с тяжелым врожденным комбинированным иммунодефицитом и приводящая к летальному исходу. 1-я и 2-я категории не имеют летального исхода, а 4-я - это аллергические реакции.", "hint": "К 3-й категории осложнений по классификации ВОЗ (1984) относится генерализованная (диссеминированная) БЦЖ-инфекция, развивающаяся у детей с тяжелым врожденным комбинированным иммунодефицитом и приводящая к летальному исходу. 1-я и 2-я категории не имеют летального исхода, а 4-я - это аллергические реакции."}, {"id": "immunology_48", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 48, "text": "Для какой категории детей предназначена вакцина БЦЖ-М (препарат сниженной антигенной нагрузки)?", "options": ["Для взрослых до 30 лет по эпидемиологическим показаниям", "Для щадящей иммунизации новорожденных и детей раннего возраста с перинатальной патологией или непривитых в роддоме", "Только для детей с положительной реакцией Манту", "Только для ревакцинации подростков в 14 лет"], "correct": 1, "explanation": "Вакцина БЦЖ-М содержит половину стандартной дозы антигена и предназначена для щадящей первичной иммунизации недоношенных (от 2000 г), детей с перинатальной патологией, а также детей, не привитых в роддоме по медицинским отводам (и для массовой вакцинации в регионах с благополучной эпидобстановкой).", "hint": "Вакцина БЦЖ-М содержит половину стандартной дозы антигена и предназначена для щадящей первичной иммунизации недоношенных (от 2000 г), детей с перинатальной патологией, а также детей, не привитых в роддоме по медицинским отводам (и для массовой вакцинации в регионах с благополучной эпидобстановкой)."}, {"id": "immunology_49", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 49, "text": "Какое условие обязательно при проведении вакцинации БЦЖ-М детям старше 2-месячного возраста, не привитым в период новорожденности?", "options": ["Обязательное исследование мокроты на МБТ", "Предварительное проведение рентгенографии грудной клетки всем детям без исключения", "Курс профилактического приема изониазида в течение 1 месяца", "Предварительная постановка пробы Манту с 2 ТЕ и получение отрицательного результата"], "correct": 3, "explanation": "Детям старше 2 месяцев, не привитым в роддоме, перед введением вакцины БЦЖ-М обязательно ставят пробу Манту с 2 ТЕ: прививку проводят только при отрицательном результате, чтобы не вакцинировать уже инфицированного ребенка.", "hint": "Детям старше 2 месяцев, не привитым в роддоме, перед введением вакцины БЦЖ-М обязательно ставят пробу Манту с 2 ТЕ: прививку проводят только при отрицательном результате, чтобы не вакцинировать уже инфицированного ребенка."}, {"id": "immunology_50", "section": "immunology", "sectionTitle": "Иммунология и профилактика (БЦЖ)", "subtopic": "Вакцинация БЦЖ, проба Манту и диспансерный учёт", "num": 50, "text": "Какая реакция на пробу Манту с 2 ТЕ расценивается как сомнительная?", "options": ["Инфильтрат 5 мм и более", "Отсутствие инфильтрата и гиперемии", "Инфильтрат размером 2-4 мм или гиперемия любого размера", "Инфильтрат 17 мм и более"], "correct": 2, "explanation": "Сомнительной считается реакция на пробу Манту при размере инфильтрата (папулы) 2-4 мм либо при наличии только гиперемии любого размера без инфильтрата. Отсутствие инфильтрата и гиперемии (или уколочная реакция 0-1 мм) - отрицательная реакция, 5-16 мм - положительная, ≥ 17 мм - гиперергическая.", "hint": "Сомнительной считается реакция на пробу Манту при размере инфильтрата (папулы) 2-4 мм либо при наличии только гиперемии любого размера без инфильтрата. Отсутствие инфильтрата и гиперемии (или уколочная реакция 0-1 мм) - отрицательная реакция, 5-16 мм - положительная, ≥ 17 мм - гиперергическая."}, {"id": "primary_forms_1", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 1, "text": "Понятие «долокальный туберкулез» включает:", "options": ["туберкулезную интоксикацию и первичный туберкулезный комплекс", "первичное туберкулезное инфицирование и туберкулезную интоксикацию", "очаговый и очагово-инфильтративный туберкулез", "туберкулез внутригрудных лимфатических узлов"], "correct": 1, "explanation": "Долокальный туберкулез объединяет первичное туберкулезное инфицирование (ПТИ) и туберкулезную интоксикацию - состояния без локальных изменений. Все остальные варианты - уже локальные формы туберкулеза.", "hint": "Долокальный туберкулез объединяет первичное туберкулезное инфицирование (ПТИ) и туберкулезную интоксикацию - состояния без локальных изменений. Все остальные варианты - уже локальные формы туберкулеза."}, {"id": "primary_forms_2", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 2, "text": "Первичное туберкулезное инфицирование - это недавнее изменение чувствительности к туберкулину, возникшее в течение:", "options": ["3 месяцев", "6 месяцев", "1 года", "2 лет", "5 лет"], "correct": 2, "explanation": "ПТИ - это недавнее (в течение 1 года) изменение чувствительности к туберкулину. Именно в этот период решается, справится ли макроорганизм с инфекцией или разовьется локальный процесс.", "hint": "ПТИ - это недавнее (в течение «...») изменение чувствительности к туберкулину. Именно в этот период решается, справится ли макроорганизм с инфекцией или разовьется локальный процесс."}, {"id": "primary_forms_3", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 3, "text": "О вираже туберкулиновой чувствительности свидетельствует:", "options": ["переход отрицательной пробы Манту с 2 ТЕ в положительную", "стабильный размер папулы в течение ряда лет", "угасание реакции до сомнительной", "появление только гиперемии без инфильтрата"], "correct": 0, "explanation": "Вираж - переход ранее отрицательной пробы Манту с 2 ТЕ в положительную. Стабильный размер папулы характерен для поствакцинальной аллергии, угасание реакции - для стихания аллергии.", "hint": "Вираж - переход ранее отрицательной пробы Манту с 2 ТЕ в положительную. Стабильный размер папулы характерен для поствакцинальной аллергии, угасание реакции - для стихания аллергии."}, {"id": "primary_forms_4", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 4, "text": "Проба Манту с 2 ТЕ считается положительной, если размер инфильтрата составляет:", "options": ["2 мм и более", "3 мм и более", "5 мм и более", "10 мм и более", "17 мм и более"], "correct": 2, "explanation": "Положительной считается проба с инфильтратом 5 мм и более; при 2-4 мм (или только гиперемии без инфильтрата) проба сомнительная.", "hint": "Положительной считается проба с инфильтратом «...»; при 2-4 мм (или только гиперемии без инфильтрата) проба сомнительная."}, {"id": "primary_forms_5", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 5, "text": "Пробу Манту с 2 ТЕ у детей считают гиперергической, если размер папулы составляет:", "options": ["7 мм и более", "12 мм и более", "15 мм и более", "17 мм и более"], "correct": 3, "explanation": "Гиперергическая реакция у детей - папула 17 мм и более; при этом возможны везикуло-некротические реакции и лимфангит.", "hint": "Гиперергическая реакция у детей - папула «...»; при этом возможны везикуло-некротические реакции и лимфангит."}, {"id": "primary_forms_6", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 6, "text": "Усиливающейся реакцией на туберкулин считается увеличение инфильтрата:", "options": ["на 2 мм и более", "на 4 мм и более", "на 6 мм и более", "на 10 мм и более", "на 15 мм и более"], "correct": 2, "explanation": "Усиливающаяся реакция - увеличение инфильтрата на 6 мм и более по сравнению с предыдущей пробой; такой прирост не объясняется поствакцинальной аллергией и требует обследования у фтизиатра.", "hint": "Усиливающаяся реакция - увеличение инфильтрата «...» по сравнению с предыдущей пробой; такой прирост не объясняется поствакцинальной аллергией и требует обследования у фтизиатра."}, {"id": "primary_forms_7", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 7, "text": "Для поствакцинальной аллергии характерны пробы Манту с 2 ТЕ с инфильтратом:", "options": ["до 5 мм включительно", "до 8 мм включительно", "до 11 мм включительно", "от 12 мм и более", "от 17 мм и более"], "correct": 2, "explanation": "Для ПВА характерны сомнительные и положительные пробы с инфильтратом до 11 мм включительно; папула при этом плоская, слабо розовая, не оставляет пигментных пятен. Инфильтрат 12 мм и более - аргумент в пользу инфекционной аллергии.", "hint": "Для ПВА характерны сомнительные и положительные пробы с инфильтратом «...»; папула при этом плоская, слабо розовая, не оставляет пигментных пятен. Инфильтрат 12 мм и более - аргумент в пользу инфекционной аллергии."}, {"id": "primary_forms_8", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 8, "text": "При установлении диагноза первичного туберкулезного инфицирования ребенок должен быть обследован у фтизиатра-педиатра в течение:", "options": ["1 недели с момента постановки пробы Манту", "2 недель с момента постановки последней пробы Манту с 2 ТЕ", "1 месяца", "3 месяцев"], "correct": 1, "explanation": "Ребенок с установленной ПТИ должен быть обследован у фтизиатра-педиатра в течение 2 недель с момента постановки последней пробы Манту с 2 ТЕ.", "hint": "Ребенок с установленной ПТИ должен быть обследован у фтизиатра-педиатра в течение «...»."}, {"id": "primary_forms_9", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 9, "text": "Все дети с первичным туберкулезным инфицированием наблюдаются по группе диспансерного учета:", "options": ["I", "III", "VI «А»", "VI «Б»", "VII"], "correct": 2, "explanation": "Дети с ПТИ относятся к группе риска по заболеванию туберкулезом и наблюдаются по VI группе «А» диспансерного учета с обследованием и химиопрофилактикой; I группа - больные активным туберкулезом, III - излеченные.", "hint": "Дети с ПТИ относятся к группе риска по заболеванию туберкулезом и наблюдаются по VI группе «А» диспансерного учета с обследованием и химиопрофилактикой; I группа - больные активным туберкулезом, III - излеченные."}, {"id": "primary_forms_10", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 10, "text": "С момента установления диагноза первичного туберкулезного инфицирования профилактические прививки противопоказаны в течение:", "options": ["1 месяца", "2 месяцев", "3 месяцев", "6 месяцев", "1 года"], "correct": 3, "explanation": "С момента установления диагноза ПТИ профилактические прививки противопоказаны в течение 6 месяцев - это ограничение прямо указано в методических материалах.", "hint": "С момента установления диагноза ПТИ профилактические прививки противопоказаны в течение «...» - это ограничение прямо указано в методических материалах."}, {"id": "primary_forms_11", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 11, "text": "Для характеристики туберкулезной интоксикации у ребенка типична:", "options": ["микрополиадения - пальпируются более 5 групп периферических лимфоузлов", "обширные локальные изменения в легочной ткани", "выраженный лейкоцитоз с нейтрофилезом", "отрицательная реакция на туберкулин"], "correct": 0, "explanation": "Туберкулезная интоксикация - функциональные нарушения без локальных изменений: микрополиадения (пальпируются более 5 групп периферических лимфоузлов), субфебрилитет, снижение аппетита, утомляемость. Локальных изменений в легких нет, на туберкулин реакция положительная или гиперергическая.", "hint": "Туберкулезная интоксикация - функциональные нарушения без локальных изменений: микрополиадения (пальпируются более 5 групп периферических лимфоузлов), субфебрилитет, снижение аппетита, утомляемость. Локальных изменений в легких нет, на туберкулин реакция положительная или гиперергическая."}, {"id": "primary_forms_12", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичная туберкулёзная интоксикация (ПТИ)", "num": 12, "text": "Основным методом раннего выявления туберкулезной инфекции у детей и подростков является:", "options": ["флюорография", "туберкулинодиагностика", "бактериологическое исследование мокроты", "бронхоскопия", "бронхография"], "correct": 1, "explanation": "Основной метод раннего выявления туберкулезной инфекции у детей и подростков - массовая туберкулинодиагностика; флюорография применяется у взрослых, бактериоскопия мокроты у детей малоинформативна из-за скудного бактериовыделения.", "hint": "Основной метод раннего выявления туберкулезной инфекции у детей и подростков - массовая «...»; флюорография применяется у взрослых, бактериоскопия мокроты у детей малоинформативна из-за скудного бактериовыделения."}, {"id": "primary_forms_13", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 13, "text": "Первичный туберкулезный комплекс состоит из компонентов:", "options": ["первичного аффекта, лимфангоита и лимфаденита", "первичного аффекта, очагов отсева и лимфаденита", "лимфаденита, лимфангоита и плеврита", "очага Гона, кальцината и плевральных наслоений"], "correct": 0, "explanation": "ПТК состоит из трех компонентов: первичного легочного аффекта, лимфангоита («дорожки») и лимфаденита внутригрудных лимфоузлов.", "hint": "ПТК состоит из трех компонентов: первичного легочного аффекта, лимфангоита («дорожки») и лимфаденита внутригрудных лимфоузлов."}, {"id": "primary_forms_14", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 14, "text": "Наиболее частая локализация первичного аффекта:", "options": ["кишечник (5-15%)", "легкие (85-95%)", "миндалины", "кожа и подкожная клетчатка"], "correct": 1, "explanation": "Первичный аффект локализуется в легких в 85-95% случаев, реже - в кишечнике (5-15%); поражаются субплевральные отделы хорошо аэрируемых сегментов, чаще правого легкого.", "hint": "Первичный аффект локализуется в легких в 85-95% случаев, реже - в кишечнике (5-15%); поражаются субплевральные отделы хорошо аэрируемых сегментов, чаще правого легкого."}, {"id": "primary_forms_15", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 15, "text": "В последней (четвертой) фазе первичного туберкулезного комплекса, наступающей через 1,5-2 года, формируется:", "options": ["инфильтрат", "каверна", "очаг Гона", "очаг Абрикосова", "туберкулема"], "correct": 2, "explanation": "При инволюции ПТК первичный очаг инкапсулируется и кальцинируется - образуется очаг Гона (через 1,5-2 года). Очаг Абрикосова - апикальный фокус вторичного туберкулеза, к первичному периоду отношения не имеет.", "hint": "При инволюции ПТК первичный очаг инкапсулируется и кальцинируется - образуется «...» (через 1,5-2 года). Очаг Абрикосова - апикальный фокус вторичного туберкулеза, к первичному периоду отношения не имеет."}, {"id": "primary_forms_16", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 16, "text": "Для клинически выраженного первичного туберкулезного комплекса характерно начало заболевания:", "options": ["острое с фебрильной лихорадкой", "постепенное", "внезапное с афонией", "молниеносное"], "correct": 0, "explanation": "Клинически выраженный ПТК начинается остро, с фебрильной лихорадкой; по характеру начала выделяют гриппоподобную, пневмоническую и тифоидную формы. Постепенное начало характерно для малосимптомного течения.", "hint": "Клинически выраженный ПТК начинается остро, с фебрильной лихорадкой; по характеру начала выделяют гриппоподобную, пневмоническую и тифоидную формы. Постепенное начало характерно для малосимптомного течения."}, {"id": "primary_forms_17", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 17, "text": "Рентгенологическая динамика первичного туберкулезного комплекса по К.В. Помельцову включает стадии:", "options": ["2", "3", "4", "5", "6"], "correct": 2, "explanation": "Рентгенологическая динамика ПТК по К.В. Помельцову включает 4 стадии: пневмоническую, рассасывания, уплотнения и кальцинации.", "hint": "Рентгенологическая динамика ПТК по К.В. Помельцову включает 4 стадии: пневмоническую, рассасывания, уплотнения и кальцинации."}, {"id": "primary_forms_18", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 18, "text": "Характерным рентгенологическим признаком первичного туберкулезного комплекса является:", "options": ["диссеминация в обоих легких", "биполярность изменений (легочный и железистый компоненты, соединенные дорожкой)", "тотальное затемнение легочного поля", "полициклический контур корня легкого"], "correct": 1, "explanation": "Классический рентгенологический признак ПТК - биполярность: участок затемнения в легком, связанный «дорожкой» лимфангита с увеличенным малоструктурным корнем (железистый компонент).", "hint": "Классический рентгенологический признак ПТК - биполярность: участок затемнения в легком, связанный «дорожкой» лимфангита с увеличенным малоструктурным корнем (железистый компонент)."}, {"id": "primary_forms_19", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 19, "text": "При первичном туберкулезном комплексе физикальные изменения характеризуются преобладанием:", "options": ["аускультативных данных над перкуторными", "перкуторных изменений над аускультативными", "пальпаторных данных над перкуторными", "отсутствием каких-либо физикальных изменений"], "correct": 1, "explanation": "При ПТК перкуторные изменения (укорочение перкуторного звука) преобладают над аускультативными - обратное соотношение характерно для неспецифической пневмонии.", "hint": "При ПТК перкуторные изменения (укорочение перкуторного звука) преобладают над аускультативными - обратное соотношение характерно для неспецифической пневмонии."}, {"id": "primary_forms_20", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 20, "text": "Основной курс химиотерапии при неосложненном первичном туберкулезном комплексе составляет:", "options": ["2 месяца", "6 месяцев", "не менее года", "не менее 3 лет", "пожизненно"], "correct": 2, "explanation": "При неосложненном ПТК проводится специфическая антибактериальная терапия тремя, затем двумя препаратами в течение 10-12 месяцев.", "hint": "При неосложненном ПТК проводится специфическая антибактериальная терапия тремя, затем двумя препаратами в течение 10-12 месяцев."}, {"id": "primary_forms_21", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 21, "text": "В структуре заболеваемости туберкулезом детей туберкулез внутригрудных лимфатических узлов составляет:", "options": ["10-20%", "30-40%", "50-60%", "75-80%"], "correct": 3, "explanation": "Туберкулез внутригрудных лимфатических узлов составляет 75-80% в структуре заболеваемости туберкулезом детей - это самая частая локальная форма первичного туберкулеза у детей.", "hint": "Туберкулез внутригрудных лимфатических узлов составляет «...» в структуре заболеваемости туберкулезом детей - это самая частая локальная форма первичного туберкулеза у детей."}, {"id": "primary_forms_22", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 22, "text": "Зависимость морфологических изменений внутригрудных лимфоузлов от возраста ребенка:", "options": ["чем младше ребенок, тем больше казеификация в лимфоузлах и обширнее перифокальное воспаление", "чем младше ребенок, тем меньше казеификация и перифокальное воспаление", "возраст не влияет на выраженность казеоза", "казеификация максимальна у подростков"], "correct": 0, "explanation": "Чем младше ребенок, тем больше казеификация в лимфатических узлах и тем обширнее зона перифокального воспаления; с возрастом казеоз и перифокальная реакция уменьшаются.", "hint": "Чем младше ребенок, тем больше казеификация в лимфатических узлах и тем обширнее зона перифокального воспаления; с возрастом казеоз и перифокальная реакция уменьшаются."}, {"id": "primary_forms_23", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 23, "text": "Согласно клинической классификации, различают формы туберкулеза внутригрудных лимфоузлов:", "options": ["малую, инфильтративную и туморозную", "очаговую, инфильтративную и кавернозную", "милиарную, инфильтративную и фиброзно-кавернозную", "малую, среднюю и большую"], "correct": 0, "explanation": "Согласно клинической классификации различают малую, инфильтративную и туморозную формы туберкулеза внутригрудных лимфоузлов (бронхоаденитов).", "hint": "Согласно клинической классификации различают «...» формы туберкулеза внутригрудных лимфоузлов (бронхоаденитов)."}, {"id": "primary_forms_24", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 24, "text": "При малой форме туберкулеза внутригрудных лимфоузлов чаще поражается одна группа узлов, в основном бронхопульмональные, увеличивающиеся до:", "options": ["0,1-0,3 см", "0,5-1,0 см", "1,5-2,0 см", "2,5-3,0 см", "более 4 см"], "correct": 1, "explanation": "При малой форме чаще поражается одна группа узлов (в основном бронхопульмональные), увеличивающиеся до 0,5-1,0 см; клинические проявления скудны или отсутствуют.", "hint": "При малой форме чаще поражается одна группа узлов (в основном бронхопульмональные), увеличивающиеся до «...»; клинические проявления скудны или отсутствуют."}, {"id": "primary_forms_25", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 25, "text": "При малой форме туберкулеза внутригрудных лимфоузлов обратное развитие процесса происходит в 50% случаев в виде полного рассасывания через:", "options": ["1,5-2 недели", "1,5-2 месяца", "6 месяцев", "1,5-2 года"], "correct": 1, "explanation": "При малой форме в 50% случаев происходит полное рассасывание через 1,5-2 месяца.", "hint": "При малой форме в 50% случаев происходит полное рассасывание через «...»."}, {"id": "primary_forms_26", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 26, "text": "Для туморозного бронхоаденита характерно:", "options": ["гиперплазия лимфоузлов с большой перифокальной реакцией", "процесс не выходит за пределы капсулы лимфоузлов, которые увеличены за счет тотального казеоза без перифокальной реакции", "преимущественно бронхогенная диссеминация", "обязательное наличие распада в легочной ткани"], "correct": 1, "explanation": "Туморозный («опухолевидный») бронхоаденит - процесс не выходит за пределы капсулы лимфоузлов, узлы увеличены за счет тотального казеоза, перифокальная реакция отсутствует; контуры корня четкие, полициклические.", "hint": "Туморозный («опухолевидный») бронхоаденит - процесс не выходит за пределы капсулы лимфоузлов, узлы увеличены за счет тотального казеоза, перифокальная реакция отсутствует; контуры корня четкие, полициклические."}, {"id": "primary_forms_27", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 27, "text": "Для инфильтративной формы туберкулеза внутригрудных лимфоузлов характерно:", "options": ["тотальный казеоз без перифокальной реакции", "гиперплазия лимфоузлов с незначительным казеозом и большой перифокальной реакцией вокруг", "отсутствие изменений на томограммах", "обязательное бактериовыделение"], "correct": 1, "explanation": "Инфильтративная форма - гиперплазия лимфоузлов с незначительным казеозом и большой перифокальной реакцией вокруг: корень расширен, малоструктурен, контуры нечеткие.", "hint": "Инфильтративная форма - «...»: корень расширен, малоструктурен, контуры нечеткие."}, {"id": "primary_forms_28", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 28, "text": "Симптом Смита при туберкулезном бронхоадените - это:", "options": ["притупление перкуторного звука по остистым отросткам позвонков снизу вверх", "усиленная бронхофония над остистыми отростками позвонков", "венозный шум волчка при выслушивании у рукоятки грудины", "приглушение перкуторного тона около грудины"], "correct": 2, "explanation": "Симптом Смита - венозный шум волчка, выслушиваемый у рукоятки грудины (обусловлен сдавлением крупных вен средостения увеличенными лимфоузлами). Притупление по остистым отросткам снизу вверх - симптом Кораньи, усиленная бронхофония над ними - симптом Д’Эспина.", "hint": "Симптом Смита - венозный шум волчка, выслушиваемый у рукоятки грудины (обусловлен сдавлением крупных вен средостения увеличенными лимфоузлами). Притупление по остистым отросткам снизу вверх - симптом Кораньи, усиленная бронхофония над ними - симптом Д’Эспина."}, {"id": "primary_forms_29", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 29, "text": "Битональный (коклюшеподобный) кашель у детей при туберкулезе внутригрудных лимфоузлов относится к группе:", "options": ["перкуторных симптомов", "аускультативных симптомов", "симптомов сдавления", "параспецифических реакций"], "correct": 2, "explanation": "Битональный (коклюшеподобный) кашель - симптом сдавления: увеличенные лимфоузлы сдавливают и раздражают кашлевую зону трахеи и бронхов.", "hint": "Битональный (коклюшеподобный) кашель - симптом сдавления: увеличенные лимфоузлы сдавливают и раздражают кашлевую зону трахеи и бронхов."}, {"id": "primary_forms_30", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Туберкулёз внутригрудных лимфатических узлов (ТВГЛУ)", "num": 30, "text": "Для саркоидоза, с которым дифференцируют туморозную форму ТВГЛУ, характерно:", "options": ["двустороннее симметричное увеличение внутригрудных лимфоузлов и туберкулиновая анергия", "одностороннее поражение и гиперергические пробы Манту", "высокая туберкулиновая чувствительность и массивный семейный контакт", "положительная туберкулиновая проба и односторонние петрификаты"], "correct": 0, "explanation": "Для саркоидоза характерно двустороннее симметричное увеличение внутригрудных лимфоузлов (билярная лимфаденопатия) на фоне отрицательных туберкулиновых проб (анергии); при туберкулезе поражение чаще одностороннее, с высокой чувствительностью к туберкулину.", "hint": "Для саркоидоза характерно двустороннее симметричное увеличение внутригрудных лимфоузлов (билярная лимфаденопатия) на фоне отрицательных туберкулиновых проб (анергии); при туберкулезе поражение чаще одностороннее, с высокой чувствительностью к туберкулину."}, {"id": "primary_forms_31", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 31, "text": "По характеру клинического начала первичный туберкулезный комплекс подразделяют на гриппоподобную, пневмоническую и:", "options": ["тифоидную", "астматическую", "геморрагическую", "септическую", "полициклическую"], "correct": 0, "explanation": "По характеру начала ПТК подразделяют на гриппоподобную, пневмоническую и тифоидную формы; именно так клиническая картина напоминает соответствующие неспецифические заболевания.", "hint": "По характеру начала ПТК подразделяют на гриппоподобную, пневмоническую и «...» формы; именно так клиническая картина напоминает соответствующие неспецифические заболевания."}, {"id": "primary_forms_32", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 32, "text": "Катаральные явления (насморк, гиперемия зева, небольшой кашель) при гриппоподобной форме ПТК объясняются развитием:", "options": ["вторичной бактериальной инфекции", "туберкулеза бронхов", "парааллергии", "сопутствующего ринофарингита", "специфического поражения верхних дыхательных путей"], "correct": 2, "explanation": "Катаральные явления при гриппоподобной форме ПТК объясняются парааллергией - токсико-аллергическим состоянием, а не присоединением бактериальной инфекции.", "hint": "Катаральные явления при гриппоподобной форме ПТК объясняются парааллергией - токсико-аллергическим состоянием, а не присоединением бактериальной инфекции."}, {"id": "primary_forms_33", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 33, "text": "Какой признак характерен для ПТК и нехарактерен для гриппа:", "options": ["выраженный катаральный синдром с первых часов заболевания", "миалгии и головная боль в остром периоде", "эпидемический характер заболевания в коллективе", "сохранение относительно удовлетворительного самочувствия и активности ребенка при повышенной температуре", "лихорадка, купирующаяся за 3-5 дней"], "correct": 3, "explanation": "Важный отличительный признак ПТК: на фоне фебрильной температуры ребенок сохраняет относительно удовлетворительное самочувствие и активность; при гриппе самочувствие резко нарушено с первых часов.", "hint": "Важный отличительный признак ПТК: на фоне фебрильной температуры ребенок сохраняет относительно удовлетворительное самочувствие и активность; при гриппе самочувствие резко нарушено с первых часов."}, {"id": "primary_forms_34", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 34, "text": "При какой инфекции, с которой дифференцируют ПТК, лихорадка обычно сохраняется не более 3-5 дней и сопровождается выраженной миалгией и осиплостью голоса:", "options": ["при брюшном тифе", "при гриппе", "при неспецифической пневмонии", "при туберкулезной интоксикации", "при милиарном туберкулезе"], "correct": 1, "explanation": "Грипп отличается короткой лихорадкой (3-5 дней), выраженной миалгией и осиплостью голоса; брюшной тиф и ПТК дают длительную лихорадку.", "hint": "Грипп отличается короткой лихорадкой (3-5 дней), выраженной миалгией и осиплостью голоса; брюшной тиф и ПТК дают длительную лихорадку."}, {"id": "primary_forms_35", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 35, "text": "Что характерно для физикальных данных при дифференциальной диагностике ПТК и неспецифической пневмонии:", "options": ["при пневмонии перкуторные изменения преобладают над аускультативными", "при ПТК преобладают аускультативные изменения - разнокалиберные влажные хрипы", "при ПТК перкуторные изменения преобладают над аускультативными", "при ПТК всегда выслушиваются сухие хрипы по всей поверхности легких", "при пневмонии физикальные изменения отсутствуют"], "correct": 2, "explanation": "При ПТК перкуторные изменения преобладают над аускультативными; при неспецифической пневмонии - наоборот, преобладают аускультативные изменения (влажные хрипы).", "hint": "«...»; при неспецифической пневмонии - наоборот, преобладают аускультативные изменения (влажные хрипы)."}, {"id": "primary_forms_36", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 36, "text": "Типичная локализация неспецифической пневмонии, отличающая ее от ПТК:", "options": ["субплевральные отделы хорошо аэрируемых сегментов, чаще правого легкого", "нижнедолевая полисегментарная, часто двусторонняя, особенно у детей раннего возраста", "изолированное поражение верхушки легкого", "всегда одностороннее поражение в пределах одного сегмента", "только прикорневые отделы"], "correct": 1, "explanation": "Неспецифическая пневмония чаще нижнедолевая, полисегментарная, часто двусторонняя, особенно у детей раннего возраста. ПТК локализуется субплеврально в хорошо аэрируемых сегментах, чаще правого легкого, с картиной биполярности.", "hint": "Неспецифическая пневмония чаще нижнедолевая, полисегментарная, часто двусторонняя, особенно у детей раннего возраста. ПТК локализуется субплеврально в хорошо аэрируемых сегментах, чаще правого легкого, с картиной биполярности."}, {"id": "primary_forms_37", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 37, "text": "Какой анамнестический признак наиболее характерен для неспецифической пневмонии в отличие от ПТК:", "options": ["туберкулезный контакт", "недавнее инфицирование с гиперергическими туберкулиновыми пробами", "связь заболевания с перенесенной ОРВИ", "наличие в анамнезе виража туберкулиновых реакций", "контакт с бактериовыделителем"], "correct": 2, "explanation": "Для неспецифической пневмонии характерна связь заболевания с перенесенной ОРВИ; для ПТК - туберкулезный контакт, вираж и гиперергические туберкулиновые пробы.", "hint": "Для неспецифической пневмонии характерна «...»; для ПТК - туберкулезный контакт, вираж и гиперергические туберкулиновые пробы."}, {"id": "primary_forms_38", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 38, "text": "Отсутствие положительного эффекта от проведения полноценной неспецифической антибактериальной терапии свидетельствует в пользу:", "options": ["вирусной инфекции", "неспецифической пневмонии", "туберкулезной этиологии процесса (ПТК)", "грибкового поражения легких", "аллергического альвеолита"], "correct": 2, "explanation": "Отсутствие эффекта от полноценной неспецифической антибактериальной терапии - важный аргумент в пользу туберкулезной этиологии процесса.", "hint": "Отсутствие эффекта от полноценной неспецифической антибактериальной терапии - важный аргумент в пользу «...»."}, {"id": "primary_forms_39", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 39, "text": "Какой признак помогает дифференцировать ПТК с брюшным тифом:", "options": ["длительность лихорадки", "увеличение печени и селезенки", "наличие субфебрилитета", "выявление на рентгенограмме биполярности - легочного аффекта, «дорожки» (лимфангита) и лимфаденита", "вялость и снижение аппетита"], "correct": 3, "explanation": "Решающий признак туберкулезной природы - рентгенологическая биполярность: легочный аффект, «дорожка» (лимфангит) и лимфаденит. При брюшном тифе таких изменений в легких нет.", "hint": "Решающий признак туберкулезной природы - рентгенологическая биполярность: легочный аффект, «дорожка» (лимфангит) и лимфаденит. При брюшном тифе таких изменений в легких нет."}, {"id": "primary_forms_40", "section": "primary_forms", "sectionTitle": "Первичные формы туберкулёза (ПТИ и ТВГЛУ)", "subtopic": "Первичный туберкулёзный комплекс (ПТК) и дифдиагностика", "num": 40, "text": "Какой признак со стороны периферической крови характерен для ПТК и отличает его от брюшного тифа:", "options": ["выраженная лейкопения", "умеренный лейкоцитоз со сдвигом формулы влево, лимфопения, эозинопения, ускорение СОЭ", "эозинофилия до 20%", "нейтрофильный лейкоцитоз свыше 30×10⁹/л", "лимфоцитоз до 60%"], "correct": 1, "explanation": "Для ПТК характерен умеренный лейкоцитоз со сдвигом формулы влево, лимфопения, эозинопения и ускорение СОЭ; при брюшном тифе - лейкопения.", "hint": "Для ПТК характерен умеренный лейкоцитоз со сдвигом формулы влево, лимфопения, эозинопения и ускорение СОЭ; при брюшном тифе - лейкопения."}, {"id": "bcg_cases_1", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 1, "text": "Ребёнку 5 лет. Вакцинирован БЦЖ в роддоме - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 6 мм,\n2 год - папула 8 мм,\n3 год - папула 5 мм,\n4 год - папула 0 мм,\n5 год - папула 9 мм\nДиаскинтест - папула 10 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: переход отрицательной реакции (0 мм в 4 года) в положительную (9 мм в 5 лет) - вираж туберкулиновой чувствительности; Диаскинтест положительный подтверждает активность туберкулёзной инфекции. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: переход отрицательной реакции (0 мм в 4 года) в положительную (9 мм в 5 лет) - вираж туберкулиновой чувствительности; Диаскинтест положительный подтверждает активность туберкулёзной инфекции. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_2", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 2, "text": "Ребёнку 5 лет. Не привит против туберкулёза (отказ родителей), рубца нет.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 0 мм,\n5 год - папула 7 мм\nДиаскинтест - папула 12 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Поствакцинальный рубец отсутствует (отказ родителей) - ребёнок восприимчив к туберкулёзной инфекции.. Туберкулинограмма: у непривитого ребёнка проба Манту впервые стала положительной (7 мм) - вираж; Диаскинтест положительный (12 мм). Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Поствакцинальный рубец отсутствует (отказ родителей) - ребёнок восприимчив к туберкулёзной инфекции. Туберкулинограмма: у непривитого ребёнка проба Манту впервые стала положительной (7 мм) - вираж; Диаскинтест положительный (12 мм). Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_3", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 3, "text": "Ребёнку 6 лет. Вакцинирован БЦЖ в роддоме - рубец 5 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 8 мм,\n2 год - папула 10 мм,\n3 год - папула 9 мм,\n4 год - папула 11 мм,\n5 год - папула 13 мм,\n6 год - папула 19 мм\nДиаскинтест - папула 8 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы на 6 мм и более (с 13 до 19 мм), реакция гиперергическая (19 мм) - критерии ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы на 6 мм и более (с 13 до 19 мм), реакция гиперергическая (19 мм) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_4", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 4, "text": "Ребёнку 6 лет. От вакцинации БЦЖ в роддоме были противопоказания, рубца нет.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 5 мм,\n3 год - папула 8 мм,\n4 год - папула 12 мм,\n5 год - папула 11 мм,\n6 год - папула 16 мм\nДиаскинтест - папула 9 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Поствакцинальный рубец отсутствует (медотвод) - ребёнок восприимчив к туберкулёзной инфекции.. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 16 мм - на 5 мм), однако размер папулы 16 мм (12 мм и более) соответствует критерию ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Поствакцинальный рубец отсутствует (медотвод) - ребёнок восприимчив к туберкулёзной инфекции. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 16 мм - на 5 мм), однако размер папулы 16 мм (12 мм и более) соответствует критерию ПТИ; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_5", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 5, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме - рубец 4 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 7 мм,\n2 год - папула 9 мм,\n3 год - папула 10 мм,\n4 год - папула 13 мм,\n5 год - папула 12 мм,\n6 год - папула 11 мм,\n7 год - папула 14 мм\nДиаскинтест - папула 12 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 4 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 14 мм - на 3 мм), однако папула 14 мм (12 мм и более) - критерий ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 4 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 14 мм - на 3 мм), однако папула 14 мм (12 мм и более) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_6", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 6, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 4 мм,\n2 год - папула 6 мм,\n3 год - папула 5 мм,\n4 год - папула 8 мм,\n5 год - папула 7 мм,\n6 год - папула 9 мм,\n7 год - папула 17 мм\nДиаскинтест - папула 14 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы на 8 мм (с 9 до 17 мм) и гиперергическая реакция (17 мм и более) - критерии ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы на 8 мм (с 9 до 17 мм) и гиперергическая реакция (17 мм и более) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_7", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 7, "text": "Ребёнку 5 лет. Вакцинирован БЦЖ в роддоме - рубец 5 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 4 мм,\n5 год - папула 9 мм\nДиаскинтест - папула 3 мм - сомнительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: переход отрицательной (0 мм) и сомнительной (4 мм) реакции в положительную (9 мм) - вираж; Диаскинтест сомнительный (3 мм), но при наличии виража сомнительный результат не отменяет заключения о ПТИ. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: переход отрицательной (0 мм) и сомнительной (4 мм) реакции в положительную (9 мм) - вираж; Диаскинтест сомнительный (3 мм), но при наличии виража сомнительный результат не отменяет выбранного заключения. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_8", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 8, "text": "Ребёнку 7 лет. Не привит против туберкулёза (отказ родителей), рубца нет.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 0 мм,\n5 год - папула 0 мм,\n6 год - папула 0 мм,\n7 год - папула 10 мм\nДиаскинтест - папула 11 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Поствакцинальный рубец отсутствует (отказ родителей) - ребёнок восприимчив к туберкулёзной инфекции.. Туберкулинограмма: у непривитого ребёнка проба Манту впервые стала положительной (10 мм) - вираж; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Поствакцинальный рубец отсутствует (отказ родителей) - ребёнок восприимчив к туберкулёзной инфекции. Туберкулинограмма: у непривитого ребёнка проба Манту впервые стала положительной (10 мм) - вираж; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_9", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 9, "text": "Ребёнку 4 лет. От вакцинации БЦЖ в роддоме были противопоказания, рубца нет.\nРеакция Манту 2 ТЕ:\n1 год - папула 8 мм,\n2 год - папула 14 мм\nДиаскинтест - папула 10 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Поствакцинальный рубец отсутствует (медотвод) - ребёнок восприимчив к туберкулёзной инфекции.. Туберкулинограмма: у непривитого ребёнка положительная проба уже на первом году (8 мм) с нарастанием до 14 мм (прирост 6 мм) - критерии ПТИ; у непривитого любая положительная проба трактуется как инфекционная аллергия. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Поствакцинальный рубец отсутствует (медотвод) - ребёнок восприимчив к туберкулёзной инфекции. Туберкулинограмма: у непривитого ребёнка положительная проба уже на первом году (8 мм) с нарастанием до 14 мм (прирост 6 мм) — обратите внимание на критерий оценки пробы; у непривитого любая положительная проба трактуется как инфекционная аллергия. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_10", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 10, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме - рубец 5 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 4 мм,\n3 год - папула 5 мм,\n4 год - папула 8 мм,\n5 год - папула 10 мм,\n6 год - папула 11 мм,\n7 год - папула 16 мм\nДиаскинтест - папула 13 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 16 мм - на 5 мм), однако папула 16 мм (12 мм и более) - критерий ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 16 мм - на 5 мм), однако папула 16 мм (12 мм и более) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_11", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 11, "text": "Ребёнку 3 лет. Вакцинирован БЦЖ в роддоме - рубец 3 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 7 мм\nДиаскинтест - папула 6 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 3 мм - малый (норма 4-9 мм), поствакцинальный иммунитет снижен.. Туберкулинограмма: вираж: переход отрицательной реакции (0 мм) в положительную (7 мм); малый рубец (3 мм) означает сниженный поствакцинальный иммунитет, риск инфицирования выше; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 3 мм - малый (норма 4-9 мм), поствакцинальный иммунитет снижен. Туберкулинограмма: вираж: переход отрицательной реакции (0 мм) в положительную (7 мм); малый рубец (3 мм) означает сниженный поствакцинальный иммунитет, риск инфицирования выше; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_12", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 12, "text": "Ребёнку 6 лет. Вакцинирован БЦЖ в роддоме - рубец 7 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 10 мм,\n2 год - папула 9 мм,\n3 год - папула 8 мм,\n4 год - папула 11 мм,\n5 год - папула 13 мм,\n6 год - папула 19 мм\nДиаскинтест - папула 9 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 7 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы на 6 мм (с 13 до 19 мм) и гиперергическая реакция (19 мм) - критерии ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 7 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы на 6 мм (с 13 до 19 мм) и гиперергическая реакция (19 мм) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_13", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 13, "text": "Ребёнку 2 года. Вакцинирован БЦЖ в роддоме - рубец 5 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 9 мм,\n2 год - папула 16 мм\nДиаскинтест - папула 8 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы на 7 мм (с 9 до 16 мм) - критерий ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы на 7 мм (с 9 до 16 мм) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_14", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 14, "text": "Ребёнку 6 лет. Не привит (противопоказания в роддоме), рубца нет.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 0 мм,\n5 год - папула 0 мм,\n6 год - папула 6 мм\nДиаскинтест - папула 5 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Поствакцинальный рубец отсутствует (противопоказания в роддоме) - ребёнок восприимчив к туберкулёзной инфекции.. Туберкулинограмма: у непривитого ребёнка проба Манту впервые стала положительной (6 мм) - вираж; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Поствакцинальный рубец отсутствует (противопоказания в роддоме) - ребёнок восприимчив к туберкулёзной инфекции. Туберкулинограмма: у непривитого ребёнка проба Манту впервые стала положительной (6 мм) - вираж; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_15", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 15, "text": "Ребёнку 4 лет. Вакцинирован БЦЖ в роддоме - рубец 5 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 11 мм\nДиаскинтест - папула 10 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: переход отрицательной реакции (0 мм) в положительную (11 мм) - вираж; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: переход отрицательной реакции (0 мм) в положительную (11 мм) - вираж; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_16", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 16, "text": "Ребёнку 6 лет. Вакцинирован БЦЖ в роддоме - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 5 мм,\n2 год - папула 7 мм,\n3 год - папула 6 мм,\n4 год - папула 11 мм,\n5 год - папула 11 мм,\n6 год - папула 13 мм\nДиаскинтест - папула 12 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 13 мм - на 2 мм), однако папула 13 мм (12 мм и более) - критерий ПТИ; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: прирост папулы менее 6 мм (с 11 до 13 мм - на 2 мм), однако папула 13 мм (12 мм и более) — обратите внимание на критерий оценки пробы; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_17", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 17, "text": "Ребёнку 3 лет. От вакцинации БЦЖ в роддоме были противопоказания, рубца нет.\nРеакция Манту 2 ТЕ:\n1 год - папула 6 мм,\n2 год - папула 8 мм\nДиаскинтест - папула 7 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 0, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Поствакцинальный рубец отсутствует (медотвод) - ребёнок восприимчив к туберкулёзной инфекции.. Туберкулинограмма: у непривитого ребёнка положительная реакция (8 мм) с нарастанием (с 6 до 8 мм) - инфекционная аллергия; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Поствакцинальный рубец отсутствует (медотвод) - ребёнок восприимчив к туберкулёзной инфекции. Туберкулинограмма: у непривитого ребёнка положительная реакция (8 мм) с нарастанием (с 6 до 8 мм) - инфекционная аллергия; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_18", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 18, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме - рубец 4 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 5 мм,\n4 год - папула 9 мм\nДиаскинтест - папула 11 мм - положительный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 1, "explanation": "Правильный ответ - «Первичная туберкулёзная инфекция». Рубец: Рубец БЦЖ 4 мм - малый (норма 4-9 мм), поствакцинальный иммунитет снижен.. Туберкулинограмма: переход сомнительной реакции (5 мм) в положительную (9 мм) - вираж при малом рубце; Диаскинтест положительный. Рекомендации: обследование у фтизиатра в течение 2 недель (ОАК, ОАМ, рентгенография органов грудной клетки). Превентивная терапия противотуберкулёзными препаратами. Диспансерное наблюдение - VI «А» группа. Профилактические прививки противопоказаны в течение 6 месяцев с момента установления диагноза.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 4 мм - малый (норма 4-9 мм), поствакцинальный иммунитет снижен. Туберкулинограмма: переход сомнительной реакции (5 мм) в положительную (9 мм) - вираж при малом рубце; Диаскинтест положительный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_19", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 19, "text": "Ребёнку 2 года. Вакцинирован БЦЖ в роддоме - рубец 8 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 9 мм,\n2 год - папула 7 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 1, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 8 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: положительная реакция (9 мм) на первом году после вакцинации БЦЖ с угасанием (7 мм), инфильтрат до 11 мм - типичная поствакцинальная аллергия; Диаскинтест отрицательный подтверждает поствакцинальный характер аллергии. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 8 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: положительная реакция (9 мм) на первом году после вакцинации БЦЖ с угасанием (7 мм), инфильтрат до 11 мм - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный подтверждает характерная динамика поствакцинального иммунитета. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_20", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 20, "text": "Ребёнку 1 года. Вакцинирован БЦЖ в роддоме - рубец 7 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 8 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 0, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 7 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: реакция 8 мм на первом году после вакцинации БЦЖ, инфильтрат до 11 мм - типичная поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 7 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: реакция 8 мм на первом году после вакцинации БЦЖ, инфильтрат до 11 мм - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_21", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 21, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме, ревакцинирован в 7 лет - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 0 мм,\n5 год - папула 0 мм,\n6 год - папула 0 мм,\n7 год - папула 9 мм\nДиаскинтест - папула 1 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 1, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец 6 мм - в пределах нормы (4-9 мм); вакцинация и ревакцинация проведены.. Туберкулинограмма: до ревакцинации реакции отрицательные; в год ревакцинации (7 лет) - папула 9 мм (до 11 мм) - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец 6 мм - в пределах нормы (4-9 мм); вакцинация и ревакцинация проведены. Туберкулинограмма: до ревакцинации реакции отрицательные; в год ревакцинации (7 лет) - папула 9 мм (до 11 мм) - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_22", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 22, "text": "Ребёнку 5 лет. Вакцинирован БЦЖ в роддоме - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 9 мм,\n2 год - папула 8 мм,\n3 год - папула 6 мм,\n4 год - папула 5 мм,\n5 год - папула 4 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 0, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: постепенное угасание чувствительности (с 9 до 4 мм) без прироста - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: постепенное угасание чувствительности (с 9 до 4 мм) без прироста - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_23", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 23, "text": "Ребёнку 4 лет. Вакцинирован БЦЖ в роддоме - рубец 8 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 7 мм,\n2 год - папула 7 мм,\n3 год - папула 7 мм,\n4 год - папула 7 мм\nДиаскинтест - папула 1 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 1, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 8 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: монотонные положительные реакции одинакового размера (7 мм) без нарастания - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 8 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: монотонные положительные реакции одинакового размера (7 мм) без нарастания - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_24", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 24, "text": "Ребёнку 3 лет. Вакцинирован БЦЖ в роддоме - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 10 мм,\n2 год - папула 8 мм,\n3 год - папула 6 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 0, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: угасание чувствительности после вакцинации (с 10 до 6 мм), инфильтрат до 11 мм - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: угасание чувствительности после вакцинации (с 10 до 6 мм), инфильтрат до 11 мм - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_25", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 25, "text": "Ребёнку 6 лет. Вакцинирован БЦЖ в роддоме - рубец 7 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 10 мм,\n2 год - папула 9 мм,\n3 год - папула 8 мм,\n4 год - папула 6 мм,\n5 год - папула 6 мм,\n6 год - папула 5 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 1, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 7 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: постепенное угасание чувствительности (с 10 до 5 мм) - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 7 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: постепенное угасание чувствительности (с 10 до 5 мм) - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_26", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 26, "text": "Ребёнку 2 года. Вакцинирован БЦЖ в роддоме - рубец 9 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 11 мм,\n2 год - папула 9 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 0, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 9 мм - верхняя граница нормы (4-9 мм).. Туберкулинограмма: реакция 11 мм на первом году после вакцинации - максимально допустимый для ПВА размер инфильтрата (до 11 мм включительно) - с угасанием (9 мм); Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 9 мм - верхняя граница нормы (4-9 мм). Туберкулинограмма: реакция 11 мм на первом году после вакцинации - максимально допустимый для ПВА размер инфильтрата (до 11 мм включительно) - с угасанием (9 мм); Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_27", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 27, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме, ревакцинирован в 7 лет - рубец 7 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 0 мм,\n2 год - папула 0 мм,\n3 год - папула 0 мм,\n4 год - папула 0 мм,\n5 год - папула 0 мм,\n6 год - папула 0 мм,\n7 год - папула 8 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 1, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец 7 мм - в пределах нормы (4-9 мм); вакцинация и ревакцинация проведены.. Туберкулинограмма: реакция 8 мм в год ревакцинации при отрицательных пробах в предыдущие годы - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец 7 мм - в пределах нормы (4-9 мм); вакцинация и ревакцинация проведены. Туберкулинограмма: реакция 8 мм в год ревакцинации при отрицательных пробах в предыдущие годы - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_28", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 28, "text": "Ребёнку 2 года. Вакцинирован БЦЖ в роддоме - рубец 5 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 6 мм,\n2 год - папула 5 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 0, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: реакция 6 мм на первом году после вакцинации с угасанием (5 мм) - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 5 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: реакция 6 мм на первом году после вакцинации с угасанием (5 мм) - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_29", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 29, "text": "Ребёнку 7 лет. Вакцинирован БЦЖ в роддоме - рубец 8 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 4 мм,\n2 год - папула 4 мм,\n3 год - папула 3 мм,\n4 год - папула 4 мм,\n5 год - папула 4 мм,\n6 год - папула 3 мм,\n7 год - папула 4 мм\nДиаскинтест - папула 0 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Первичная туберкулёзная инфекция", "Поствакцинальная аллергия"], "correct": 1, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 8 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: стойкие сомнительные реакции (2-4 мм) без нарастания - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 8 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: стойкие сомнительные реакции (2-4 мм) без нарастания - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}, {"id": "bcg_cases_30", "section": "bcg_cases", "sectionTitle": "Клинические задачи по БЦЖ", "subtopic": "Оценка рубца БЦЖ, туберкулинограммы и Диаскинтеста", "num": 30, "text": "Ребёнку 3 лет. Вакцинирован БЦЖ в роддоме - рубец 6 мм.\nРеакция Манту 2 ТЕ:\n1 год - папула 11 мм,\n2 год - папула 10 мм,\n3 год - папула 9 мм\nДиаскинтест - папула 1 мм - отрицательный.\nОценить поствакцинальный рубец, туберкулинограмму и результат Диаскинтеста. Выбрать заключение и дать рекомендации по наблюдению и ведению пациента.", "options": ["Поствакцинальная аллергия", "Первичная туберкулёзная инфекция"], "correct": 0, "explanation": "Правильный ответ - «Поствакцинальная аллергия». Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован.. Туберкулинограмма: реакции от 11 до 9 мм в первые годы после вакцинации с постепенным угасанием, инфильтрат до 11 мм включительно - поствакцинальная аллергия; Диаскинтест отрицательный. Рекомендации: специфического лечения не требуется. Наблюдение в общей педиатрической сети; очередная туберкулинодиагностика в плановом порядке через 1 год. К фтизиатру не направляется.", "hint": "Разбор данных без прямого ответа: Рубец: Рубец БЦЖ 6 мм - в пределах нормы (4-9 мм), противотуберкулёзный иммунитет сформирован. Туберкулинограмма: реакции от 11 до 9 мм в первые годы после вакцинации с постепенным угасанием, инфильтрат до 11 мм включительно - характерная динамика поствакцинального иммунитета; Диаскинтест отрицательный. Опираясь на эти критерии, выберите верное заключение."}];
+
+    const SECTIONS_META = [
+      {
+        id: 'immunology',
+        badge: 'Раздел 1 • 50 вопросов',
+        title: 'Иммунология и профилактика (БЦЖ)',
+        desc: 'Вакцинация и ревакцинация БЦЖ/БЦЖ-М, техника введения, оценка пробы Манту с 2 ТЕ, поствакцинальные осложнения и группы диспансерного учёта.'
+      },
+      {
+        id: 'etiology',
+        badge: 'Раздел 2 • 30 вопросов',
+        title: 'Этиология, эпидемиология и группы риска',
+        desc: 'Свойства Mycobacterium tuberculosis, факторы вирулентности, пути передачи инфекции и медицинские, социальные и возрастные группы риска у детей.'
+      },
+      {
+        id: 'bcg_cases',
+        badge: 'Раздел 3 • 30 задач',
+        title: 'Клинические задачи по БЦЖ и туберкулинодиагностике',
+        desc: 'Оценка поствакцинального рубчика, динамики туберкулиновых проб (вираж, нарастание, угасание) и Диаскинтеста с выбором тактики ведения.'
+      },
+      {
+        id: 'primary_forms',
+        badge: 'Раздел 4 • 40 вопросов',
+        title: 'Первичные формы туберкулёза (ПТИ, ПТК и ТВГЛУ)',
+        desc: 'Ранняя туберкулёзная интоксикация, первичный туберкулёзный комплекс, формы бронхоаденита (малая, инфильтративная, туморозная) и дифференциальная диагностика.'
+      }
+    ];
+
+    const STORAGE_KEY = 'ssmu_phthisiology_progress_v1';
+    const LETTERS = ['А', 'Б', 'В', 'Г', 'Д'];
+
+    let progress = loadProgress();
+    let currentMode = null;
+    let sessionItems = [];
+    let currentIndex = 0;
+    let sessionCorrect = 0;
+    let sessionAnswered = 0;
+    let questionAnsweredState = false;
+    let secondTryUsed = false;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            solved: Array.isArray(parsed.solved) ? parsed.solved : [],
+            mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
+          };
+        }
+      } catch (e) {}
+      return { solved: [], mistakes: [] };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+      updateStatsUI();
+    }
+
+    function resetProgress() {
+      if (!confirm('Сбросить весь сохранённый прогресс и список ошибок?')) return;
+      progress = { solved: [], mistakes: [] };
+      saveProgress();
+      renderTopics();
+    }
+
+    function switchFaculty(fac) {
+      document.getElementById('tab-ped').classList.toggle('active', fac === 'ped');
+      document.getElementById('tab-med').classList.toggle('active', fac === 'med');
+      document.getElementById('ped-view').classList.toggle('hidden', fac !== 'ped');
+      document.getElementById('med-view').classList.toggle('hidden', fac !== 'med');
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateStatsUI() {
+      const total = QUESTION_BANK.length;
+      const solvedCount = progress.solved.length;
+      const mistakesCount = progress.mistakes.length;
+      const pct = total ? Math.round((solvedCount / total) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-solved').textContent = solvedCount;
+      document.getElementById('stat-percent').textContent = `${pct}% от банка`;
+      document.getElementById('stat-mistakes').textContent = mistakesCount;
+      document.getElementById('mistakes-count-btn').textContent = mistakesCount;
+    }
+
+    function renderTopics() {
+      updateStatsUI();
+      const grid = document.getElementById('topics-grid');
+      grid.innerHTML = '';
+
+      SECTIONS_META.forEach(sec => {
+        const secQuestions = QUESTION_BANK.filter(q => q.section === sec.id);
+        const solvedInSec = secQuestions.filter(q => progress.solved.includes(q.id)).length;
+        const pct = secQuestions.length ? Math.round((solvedInSec / secQuestions.length) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'topic-card';
+        card.innerHTML = `
+          <div>
+            <span class="topic-badge">${sec.badge}</span>
+            <h3>${sec.title}</h3>
+            <p>${sec.desc}</p>
+          </div>
+          <div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Освоено: ${solvedInSec} из ${secQuestions.length}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="startQuiz('${sec.id}')">
+              Начать тренировку
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function prepareItemForSession(rawItem, shuffleOptions) {
+      const indexedOpts = rawItem.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === rawItem.correct
+      }));
+      const finalOpts = shuffleOptions ? shuffleArray(indexedOpts) : indexedOpts;
+      return {
+        ...rawItem,
+        sessionOptions: finalOpts
+      };
+    }
+
+    function startQuiz(mode) {
+      currentMode = mode;
+      let pool = [];
+
+      if (mode === 'all') {
+        pool = QUESTION_BANK.slice();
+      } else if (mode === 'mistakes') {
+        pool = QUESTION_BANK.filter(q => progress.mistakes.includes(q.id));
+        if (pool.length === 0) {
+          alert('Список ошибок пуст! Все проблемные вопросы уже отработаны.');
+          return;
+        }
+      } else {
+        pool = QUESTION_BANK.filter(q => q.section === mode);
+      }
+
+      const doShuffleQ = document.getElementById('opt-shuffle-q').checked;
+      const doShuffleOpt = document.getElementById('opt-shuffle-opt').checked;
+
+      if (doShuffleQ) {
+        pool = shuffleArray(pool);
+      }
+
+      sessionItems = pool.map(item => prepareItemForSession(item, doShuffleOpt));
+      currentIndex = 0;
+      sessionCorrect = 0;
+      sessionAnswered = 0;
+
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('summary-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    function reshuffleCurrentQuiz() {
+      if (!currentMode) return;
+      startQuiz(currentMode);
+    }
+
+    function retryCurrentSection() {
+      if (!currentMode) return;
+      startQuiz(currentMode);
+    }
+
+    function exitQuiz() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('summary-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      renderTopics();
+    }
+
+    function renderQuestion() {
+      const item = sessionItems[currentIndex];
+      questionAnsweredState = false;
+      secondTryUsed = false;
+
+      document.getElementById('quiz-section-badge').textContent =
+        currentMode === 'mistakes' ? 'Работа над ошибками' : item.sectionTitle;
+      document.getElementById('quiz-subtopic-badge').textContent = item.subtopic || `Задание №${item.num}`;
+      document.getElementById('quiz-counter').textContent = `Вопрос ${currentIndex + 1} из ${sessionItems.length}`;
+      document.getElementById('session-score-text').textContent =
+        `В этой сессии верно с 1-й попытки: ${sessionCorrect} из ${sessionAnswered}`;
+
+      const qContainer = document.getElementById('question-container');
+      if (item.section === 'bcg_cases') {
+        const lines = item.text.split('\n');
+        const promptLine = lines[lines.length - 1];
+        const caseBody = lines.slice(0, -1).join('\n');
+        qContainer.innerHTML = `
+          <div class="case-box"><strong>Клиническая задача №${item.num}</strong>\n${escapeHtml(caseBody)}</div>
+          <div class="question-text">${escapeHtml(promptLine)}</div>
+        `;
+      } else {
+        qContainer.innerHTML = `<div class="question-text">${escapeHtml(item.text)}</div>`;
+      }
+
+      const optsList = document.getElementById('options-list');
+      optsList.innerHTML = '';
+      item.sessionOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.id = `opt-btn-${idx}`;
+        btn.innerHTML = `
+          <span class="option-letter">${LETTERS[idx] || idx + 1}</span>
+          <span>${escapeHtml(opt.text)}</span>
+        `;
+        btn.onclick = () => handleAnswer(idx);
+        optsList.appendChild(btn);
+      });
+
+      const fb = document.getElementById('feedback-box');
+      fb.className = 'feedback-box';
+      document.getElementById('full-exp-box').className = 'full-exp-box';
+      document.getElementById('feedback-actions').innerHTML = '';
+
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').textContent =
+        currentIndex === sessionItems.length - 1 ? 'Завершить блок ✓' : 'Следующий вопрос →';
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (questionAnsweredState) return;
+      const item = sessionItems[currentIndex];
+      const chosen = item.sessionOptions[selectedIdx];
+      const btn = document.getElementById(`opt-btn-${selectedIdx}`);
+
+      const fb = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbHint = document.getElementById('feedback-hint');
+      const fbActions = document.getElementById('feedback-actions');
+      const fullExp = document.getElementById('full-exp-box');
+
+      if (chosen.isCorrect) {
+        questionAnsweredState = true;
+        btn.classList.add('correct');
+        disableAllOptions();
+
+        if (!secondTryUsed) {
+          sessionAnswered++;
+          sessionCorrect++;
+          if (!progress.solved.includes(item.id)) {
+            progress.solved.push(item.id);
+          }
+          // Если вопрос был в ошибках и решён верно — убираем из списка ошибок
+          progress.mistakes = progress.mistakes.filter(id => id !== item.id);
+          saveProgress();
+        }
+
+        fb.className = 'feedback-box show is-correct';
+        fbTitle.textContent = secondTryUsed ? 'Верно со второй попытки!' : 'Верно!';
+        fbHint.textContent = item.explanation;
+        fbActions.innerHTML = '';
+        fullExp.className = 'full-exp-box';
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+
+        if (!secondTryUsed) {
+          secondTryUsed = true;
+          sessionAnswered++;
+          if (!progress.mistakes.includes(item.id)) {
+            progress.mistakes.push(item.id);
+          }
+          saveProgress();
+
+          fb.className = 'feedback-box show is-wrong';
+          fbTitle.textContent = 'Не совсем так — попробуйте ещё раз';
+          fbHint.textContent = item.hint;
+          fbActions.innerHTML = `
+            <button class="btn btn-sm" onclick="revealAnswerAndExplanation()">Показать правильный ответ и полный разбор</button>
+          `;
+          fullExp.textContent = item.explanation;
+        } else {
+          // Вторая ошибка подряд — раскрываем ответ и полный разбор
+          revealAnswerAndExplanation();
+        }
+      }
+
+      document.getElementById('session-score-text').textContent =
+        `В этой сессии верно с 1-й попытки: ${sessionCorrect} из ${sessionAnswered}`;
+    }
+
+    function revealAnswerAndExplanation() {
+      const item = sessionItems[currentIndex];
+      questionAnsweredState = true;
+      disableAllOptions();
+
+      item.sessionOptions.forEach((opt, idx) => {
+        if (opt.isCorrect) {
+          document.getElementById(`opt-btn-${idx}`).classList.add('correct');
+        }
+      });
+
+      const fb = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbHint = document.getElementById('feedback-hint');
+      const fbActions = document.getElementById('feedback-actions');
+      const fullExp = document.getElementById('full-exp-box');
+
+      fb.className = 'feedback-box show is-wrong';
+      fbTitle.textContent = 'Вопрос добавлен в «Работу над ошибками»';
+      fbHint.textContent = item.explanation;
+      fbActions.innerHTML = '';
+      fullExp.className = 'full-exp-box';
+    }
+
+    function disableAllOptions() {
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach(b => b.disabled = true);
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < sessionItems.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('summary-screen').classList.remove('hidden');
+
+      const total = sessionItems.length;
+      const pct = total ? Math.round((sessionCorrect / total) * 100) : 0;
+      document.getElementById('summary-title').textContent = `Тренировка завершена: ${pct}%`;
+      document.getElementById('summary-desc').textContent =
+        `Вы ответили верно с первой попытки на ${sessionCorrect} из ${total} заданий. Все ошибочные вопросы сохранены во вкладке «Работа над ошибками» до полного закрепления.`;
+
+      const mBtn = document.getElementById('summary-mistakes-btn');
+      if (progress.mistakes.length > 0) {
+        mBtn.classList.remove('hidden');
+        mBtn.textContent = `Разобрать ошибки (${progress.mistakes.length})`;
+      } else {
+        mBtn.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Инициализация
+    renderTopics();
+  </script>
+</body>
+</html>

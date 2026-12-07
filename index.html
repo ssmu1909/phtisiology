@@ -1534,6 +1534,67 @@ if (typeof QUESTION_BANK !== "undefined") {
       savedTheme = localStorage.getItem(THEME_KEY) || 'light';
     } catch (e) {}
     applyTheme(savedTheme);
-  </script>
+  const MED_SECTIONS_META = [
+  { id: 'med_etiology', badge: 'Раздел 1 • 30 вопросов', title: 'О возбудителе туберкулёза', desc: 'Морфология, свойства M. tuberculosis, пути передачи и группы риска.' },
+  { id: 'med_infiltrative', badge: 'Раздел 2 • 30 вопросов', title: 'Инфильтративный туберкулёз', desc: 'Компоненты инфильтрата, варианты (круглый, облаковидный, лобит, перисциссурит), исходы и дифдиагностика.' },
+  { id: 'med_focal', badge: 'Раздел 3 • 30 вопросов', title: 'Очаговый туберкулёз', desc: 'Мягкоочаговый и фиброзноочаговый варианты, прогрессирование, диагностика и тактика.' },
+  { id: 'med_tuberculoma', badge: 'Раздел 4 • 38 вопросов', title: 'Туберкулёма лёгких', desc: 'Классификация Авербаха, казеомы, псевдотуберкулема, распад и дифдиагностика с раком и доброкачественными опухолями.' },
+  { id: 'med_caseous', badge: 'Раздел 5 • 38 вопросов', title: 'Казеозная пневмония', desc: 'Лобарный и лобулярный подвиды, патогенез по типу инфаркт-пневмонии, клиника, прогноз и дифдиагностика.' },
+  { id: 'med_disseminated', badge: 'Раздел 6 • 35 вопросов', title: 'Диссеминированный и милиарный туберкулёз', desc: 'Пути диссеминации, острый милиарный и хронический ДТЛ, КТ-признаки и дифдиагностика.' },
+  { id: 'med_cavern', badge: 'Раздел 7 • 34 вопроса', title: 'Кавернозный и фиброзно-кавернозный туберкулёз', desc: 'Строение каверны, бронхогенный отсев, осложнения (кровотечения, пневмоторакс, лёгочное сердце) и ведение.' }
+];
+
+function renderMedTopics() {
+  const medView = document.getElementById('med-view');
+  if (!medView) return;
+
+  medView.innerHTML = '<div class="topics-grid" id="med-topics-grid"></div>';
+  const grid = document.getElementById('med-topics-grid');
+  if (!grid || typeof QUESTION_BANK === 'undefined') return;
+
+  MED_SECTIONS_META.forEach(sec => {
+    const secQuestions = QUESTION_BANK.filter(q => q.section === sec.id);
+    const solvedInSec = (typeof progress !== 'undefined' && Array.isArray(progress.solved))
+      ? secQuestions.filter(q => progress.solved.includes(q.id)).length
+      : 0;
+    const pct = secQuestions.length ? Math.round((solvedInSec / secQuestions.length) * 100) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML = `
+      <div>
+        <span class="topic-badge">${sec.badge}</span>
+        <h3>${sec.title}</h3>
+        <p>${sec.desc}</p>
+      </div>
+      <div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>Освоено: ${solvedInSec} из ${secQuestions.length}</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="startQuiz('${sec.id}')">
+          Начать тренировку
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+if (typeof switchFaculty === 'function') {
+  const _baseSwitchFaculty = switchFaculty;
+  switchFaculty = function(fac) {
+    _baseSwitchFaculty(fac);
+    if (fac === 'med') {
+      renderMedTopics();
+    }
+  };
+}
+   </script>
 </body>
 </html>

@@ -738,10 +738,9 @@ body.theme-dark {
 if (typeof QUESTION_BANK !== "undefined") {
   QUESTION_BANK.push(...EXTRA_PED_QUESTIONS);
 } 
-   if (typeof QUESTION_BANK === "undefined") {
-  var QUESTION_BANK = [];
+ if (typeof QUESTION_BANK === "undefined") {
+  globalThis.QUESTION_BANK = [];
 }
-
 const EXTRA_MED_FIRST_TWO_TOPICS = [
   {
     "id": "med_etiology_1",
